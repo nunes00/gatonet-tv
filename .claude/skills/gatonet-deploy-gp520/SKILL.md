@@ -95,8 +95,9 @@ adb shell getprop ro.build.version.release  # expected: 11
 ./gradlew :app:assembleRelease -q        # for the user to test: ~2× smoother than debug on the GP520
 adb install -r app/build/outputs/apk/release/app-release.apk
 adb shell cmd package compile -m speed-profile -f app.gatonet.tv   # apply the Compose profile now
-# For debugging (run-as, emu.sh files): assembleDebug + app-debug.apk. Both use the local debug
-# key, so one installs over the other keeping the data.
+# For debugging (run-as, emu.sh files): assembleDebug + app-debug.apk. Debug is always signed with
+# the local debug key; release is signed with the release key when keystore.properties exists (see
+# "Release signing"). Different keys → one doesn't install over the other: uninstall first (wipes data).
 adb shell am start -n app.gatonet.tv/.MainActivity
 ```
 
@@ -170,3 +171,24 @@ Record the result in `.claude/skills/gatonet-smoke-emulator/SMOKE_TESTS.md` (inc
 and update "Known limitations" in `CLAUDE.md`. If Plan A fails, record the exact error —
 it is new information about the device. Never mark as validated what only the user sees/hears
 (audio, projected image) without their confirmation.
+
+## Release signing (public releases)
+Public APKs (GitHub Releases) are signed with **our own release key**, never the debug key: whoever has a
+copy of `~/.android/debug.keystore` (password `android`, the same everywhere) could sign a fake update, and
+losing it means users can't update without uninstalling.
+
+- Keystore: `~/.gatonet/gatonet-release.jks` (PKCS12, alias `gatonet`), outside the repo, with a backup off
+  the Mac. Settings in `keystore.properties` (project root, gitignored):
+  `storeFile=~/.gatonet/gatonet-release.jks` and `keyAlias=gatonet`.
+- Password: **only** in the macOS Keychain (item `gatonet-keystore`), never in a file. Gradle reads it from
+  `GATONET_KEYSTORE_PASSWORD`:
+  ```bash
+  export GATONET_KEYSTORE_PASSWORD="$(security find-generic-password -s gatonet-keystore -w)"
+  ./gradlew :app:assembleRelease
+  ```
+- Without `keystore.properties` the release falls back to the debug key (Gradle warns): OK for sideload tests,
+  never for a public release. With it but without the password, the release build fails (on purpose).
+- Before publishing, check the certificate (must **not** say `CN=Android Debug`):
+  `$ANDROID_HOME/build-tools/<ver>/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk`
+- Switching an installed debug-signed app to the release key requires uninstalling once (wipes favorites/cache).
+- Claude never creates or types the keystore password: the user runs `keytool` and stores the password.

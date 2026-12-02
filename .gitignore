@@ -14,3 +14,8 @@ local.properties
 /emulator.log
 /build.log
 /sdk-install.log
+
+# Release signing: the keystore and its settings never go to git
+keystore.properties
+*.jks
+*.keystore

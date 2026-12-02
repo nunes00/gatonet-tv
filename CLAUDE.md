@@ -26,7 +26,7 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 
 ./gradlew :app:assembleDebug            # APK: app/build/outputs/apk/debug/app-debug.apk
-./gradlew :app:assembleRelease          # for the GP520 (signed with the debug key; ~2× smoother)
+./gradlew :app:assembleRelease          # for the GP520 (~2× smoother); release key if keystore.properties exists, else debug key
 ./gradlew :app:testDebugUnitTest        # unit tests (JVM)
 
 # Emulator (AVDs already created: tv_gtv_api36, tv_gtv_api34)
@@ -150,6 +150,8 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
   Migrate to Room when the toolchain unblocks (KSP for AGP 9, or Kotlin 2.3+ with KSP).
 - **Single module** with package boundaries (MVP); a `feature` doesn't depend on another `feature`.
 - Never log full stream URLs/credentials.
+- **Release signing:** public APKs use our own key (`keystore.properties`, gitignored, + `GATONET_KEYSTORE_PASSWORD`
+  from the macOS Keychain); without it the release falls back to the debug key. Details in the `gatonet-deploy-gp520` skill.
 
 ## Tests
 - Unit (JVM): M3U and XMLTV parsers (kxml2), `EpgIndex`, `EpgLayout`, `ChannelQueries`
@@ -205,5 +207,10 @@ short microcopy: loading/reconnecting/empty states only say what's happening or 
   (or any other attribution to Claude).
 - Living documentation: this file, `RUNNING.md`, `branding/BRAND_GUIDE.md` and the skills in `.claude/skills/`
   (the smoke-test script and the EPG source comparison live in `gatonet-smoke-emulator/`). There is no `docs/`.
+- **Project page** (GitHub Pages): `site/index.html` (single file, EN + PT side by side via `lang` spans, same
+  palette as the brand board; the guide is an HTML mockup with **fictional** channels — never real broadcasters'
+  logos or video). `site/build.sh` assembles `build/site/` copying the logos/cat from `branding/` (never duplicate
+  them in `site/`); `.github/workflows/pages.yml` publishes it on push to `main`. Repo/release links are derived
+  from the `<owner>.github.io/<repo>/` address; the download link expects a release asset named `GatoNetTV.apk`.
 - Screenshots are working files: `emu.sh shot` writes to `build/screenshots/` (gitignored). Only the brand board's
   captures are versioned, in `branding/screenshots/` (`app_*.png` / `gp520_*.png`).
