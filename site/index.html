@@ -326,7 +326,7 @@ footer .r{margin-left:auto}
   <div class="wrap">
     <img src="assets/cat.svg" alt="" width="32" height="32">
     <span>GatoNet TV · <span lang="en">no account, no ads, no strings attached</span><span lang="pt">sem conta, sem anúncios, sem rabo preso</span></span>
-    <span class="r"><a class="js-repo" href="#">GitHub</a></span>
+    <span class="r"><span lang="en">Free software</span><span lang="pt">Software livre</span> (<a class="js-license" href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a>) · <a class="js-repo" href="#">GitHub</a></span>
   </div>
 </footer>
 
@@ -349,6 +349,7 @@ footer .r{margin-left:auto}
   var m = location.hostname.match(/^([^.]+)\.github\.io$/), repo = location.pathname.split('/')[1];
   var base = m && repo ? 'https://github.com/' + m[1] + '/' + repo : null;
   document.querySelectorAll('.js-repo').forEach(function (a) { if (base) a.href = base; else a.hidden = true; });
+  document.querySelectorAll('.js-license').forEach(function (a) { if (base) a.href = base + '/blob/main/LICENSE'; });
   document.querySelectorAll('.js-releases').forEach(function (a) { if (base) a.href = base + '/releases/latest'; });
   document.querySelectorAll('.js-download').forEach(function (a) { if (base) a.href = base + '/releases/latest/download/GatoNetTV.apk'; });
 

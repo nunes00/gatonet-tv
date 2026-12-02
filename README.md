@@ -43,3 +43,11 @@ and open `build/site/index.html`.
 
 ## Brand
 Identity, palette and usage rules: [`branding/BRAND_GUIDE.md`](branding/BRAND_GUIDE.md).
+
+## License
+GatoNet TV is free software, released under the [GNU General Public License v3.0](LICENSE): you can use,
+study, change and share it, and anyone who distributes a modified version must publish its source under
+the same license.
+
+The license covers the code. The **GatoNet TV name and the cat logo** are the project's identity: a modified
+version you distribute must use its own name and logo, so nobody mistakes it for the original app.
