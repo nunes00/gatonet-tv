@@ -14,5 +14,4 @@ cp branding/mascot/gatonet_cat_expressive_transparent.svg "$OUT/assets/cat-expre
 cp branding/icon/gatonet_icon_round.svg                   "$OUT/assets/icon.svg"
 cp branding/png/icon/gatonet_icon_round_192.png           "$OUT/assets/icon-192.png"
 cp branding/png/banner/gatonet_tv_banner_1280x720.png     "$OUT/assets/og.png"
-touch "$OUT/.nojekyll"
 echo "$OUT"
