@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default UI strings (English). Translations: values-pt/strings.xml. Every new string goes into all locales. -->
+<resources>
+    <string name="app_name">GatoNet TV</string>
+    <!-- "GatoNet TV · version 0.2.0 · …" (settings footer) -->
+    <string name="brand_signature">%1$s · version %2$s · no account, no ads, no strings attached</string>
+
+    <!-- Navigation -->
+    <string name="nav_categories">Categories</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Channel list -->
+    <string name="channels_loading">Fetching the channels…</string>
+    <string name="channels_loading_detail">Just a moment.</string>
+    <string name="search_empty">No channels found</string>
+    <string name="search_empty_detail">Try another name or the channel number.</string>
+    <string name="category_all">All</string>
+    <string name="category_empty">No channels in this category.</string>
+    <string name="category_empty_detail">Not even the cat found anything here. Pick another category.</string>
+    <string name="favorites_hint">Hold OK on a channel to add it to or remove it from favorites.</string>
+    <string name="favorites_empty">No favorites yet.</string>
+    <string name="favorites_empty_detail">Hold OK on a channel to make it a favorite.</string>
+    <string name="favorite">Favorite</string>
+    <string name="now_playing">Now · %1$s</string>
+
+    <!-- Main guide (single list with a timeline) -->
+    <string name="guide_search_hint">Search channel…</string>
+    <string name="guide_category">Category</string>
+    <plurals name="guide_channel_count">
+        <item quantity="one">%1$d channel</item>
+        <item quantity="other">%1$d channels</item>
+    </plurals>
+    <string name="guide_no_epg">No EPG support for this channel</string>
+    <string name="guide_no_epg_detail">The schedule shows up here once the guide (EPG) includes this channel.</string>
+    <string name="guide_minutes_left">%1$d min left</string>
+    <string name="guide_starts_in">starts in %1$d min</string>
+    <string name="guide_key_programmes">Programmes</string>
+    <string name="guide_epg_loading">Loading guide (EPG)…</string>
+
+    <!-- Errors -->
+    <string name="error_playlist_title">Couldn\'t load the playlist</string>
+    <string name="error_playlist_empty">The playlist has no channels.</string>
+    <string name="error_unknown">Unknown error</string>
+
+    <!-- Guide (EPG) notice under the top bar, shown only while no channel has a schedule (GuideNotice) -->
+    <string name="epg_failed">Couldn\'t load the guide (%1$s). Check the EPG URL in Settings.</string>
+    <string name="epg_failed_empty">The guide has no schedule. Check the EPG URL in Settings.</string>
+    <string name="epg_no_match">No channel in the list has a guide in this source.</string>
+
+    <!-- Programme status and details in the focused channel's panel -->
+    <string name="epg_details_live">On air now</string>
+    <string name="epg_details_past">Already aired</string>
+    <string name="epg_details_future">Starting later</string>
+    <string name="epg_details_no_desc">No description in the guide.</string>
+
+    <!-- Sources (playlist + guide) -->
+    <string name="sources_title_first_run">Add sources</string>
+    <string name="sources_title_settings">Settings — sources</string>
+    <string name="sources_description">Playlist (M3U) and guide (EPG) URLs. They come pre-filled — change them if you like.</string>
+    <string name="sources_m3u_label">Playlist (M3U / M3U8)</string>
+    <string name="sources_epg_label">TV guide (EPG XMLTV — .xml or .xml.gz)</string>
+    <string name="url_placeholder" translatable="false">https://…</string>
+
+    <!-- Language (Settings and first run) -->
+    <string name="language_label">Language</string>
+    <string name="language_system">System language</string>
+    <!-- Each language is written in itself, so it can be found whatever the current UI language is. -->
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_portuguese" translatable="false">Português</string>
+
+    <!-- Playback -->
+    <string name="playback_loading">Loading…</string>
+    <string name="playback_retrying">Reconnecting (%1$d/%2$d)…</string>
+    <string name="playback_failed_title">Couldn\'t play this channel</string>
+    <string name="playback_failed_network">No connection to the stream. Check your internet or try again later.</string>
+    <string name="playback_failed_unavailable">Channel unavailable right now: the server refused the stream.</string>
+    <string name="playback_failed_source">The stream answered, but the content is invalid.</string>
+    <string name="playback_failed_unsupported">Format not supported by this device.</string>
+    <string name="playback_failed_unknown">Unexpected playback error.</string>
+    <string name="playback_retry_hint">Press OK to try again</string>
+    <string name="player_next">Up next · %1$s</string>
+    <string name="player_hint_zap">▲▼ change channel · OK show/hide</string>
+
+    <!-- Exit -->
+    <string name="exit_title">Exit GatoNet TV?</string>
+    <string name="exit_confirm">Exit</string>
+    <string name="exit_cancel">Cancel</string>
+
+    <!-- Actions -->
+    <string name="action_load">Load</string>
+    <string name="action_save">Save</string>
+    <string name="action_reload">Reload</string>
+    <string name="action_retry">Try again</string>
+</resources>

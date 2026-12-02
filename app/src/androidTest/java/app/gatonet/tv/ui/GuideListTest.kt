@@ -1,0 +1,131 @@
+package app.gatonet.tv.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import app.gatonet.tv.R
+import app.gatonet.tv.core.epg.GuideTimeline
+import app.gatonet.tv.core.model.ChannelQueries
+import app.gatonet.tv.core.model.EpgIndex
+import app.gatonet.tv.core.model.EpgProgramme
+import app.gatonet.tv.core.model.NumberedChannel
+import app.gatonet.tv.core.model.ParsedChannel
+import app.gatonet.tv.ui.guide.GUIDE_LIST_TAG
+import app.gatonet.tv.ui.guide.GuideList
+import app.gatonet.tv.ui.theme.GatoNetTheme
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@OptIn(ExperimentalTestApi::class)
+@RunWith(AndroidJUnit4::class)
+class GuideListTest {
+
+    @get:Rule val rule = createComposeRule()
+
+    private val min = 60_000L
+    private val now = GuideTimeline.floorSlot(System.currentTimeMillis()) + 10 * min // hh:10 or hh:40
+    private val news = ParsedChannel("Canal Notícias", "http://s/1", tvgId = "News.br@SD")
+    private val noGuide = ParsedChannel("Canal Sem Guia", "http://s/2")
+    private val sport = ParsedChannel("Canal Esporte", "http://s/3", tvgId = "Sport.br")
+    private val epg = EpgIndex(
+        mapOf(
+            "News.br" to listOf(
+                EpgProgramme("News.br", "Jornal Agora", "Notícias do dia", now - 10 * min, now + 20 * min, null),
+                EpgProgramme("News.br", "Debate Depois", "Convidados discutem", now + 20 * min, now + 50 * min, null),
+            ),
+            "Sport.br" to listOf(EpgProgramme("Sport.br", "Futebol", "Rodada do campeonato", now - 30 * min, now + 60 * min, null)),
+        ),
+    )
+    private val channels: List<NumberedChannel> = ChannelQueries.numbered(listOf(news, noGuide, sport))
+    private val focus = FocusRequester()
+
+    private var watched: String? = null
+    private var exitedTop = 0
+
+    @Before
+    fun noTouchMode() {
+        // TV is key-driven; in touch mode clickable nodes do not take focus.
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+    }
+
+    private fun show() {
+        rule.setContent {
+            var index by remember { mutableIntStateOf(0) }
+            var cursor by remember { mutableStateOf<Long?>(null) }
+            GatoNetTheme {
+                GuideList(
+                    channels = channels,
+                    epg = epg,
+                    now = now,
+                    favorites = emptySet(),
+                    focusedIndex = index,
+                    onFocusedIndexChange = { index = it },
+                    cursor = cursor,
+                    onCursorChange = { cursor = it },
+                    onWatch = { watched = it.channel.name },
+                    onToggleFavorite = {},
+                    onExitTop = { exitedTop++ },
+                    focusRequester = focus,
+                )
+            }
+        }
+        rule.onNodeWithTag(GUIDE_LIST_TAG).requestFocus()
+    }
+
+    private fun press(key: Key) {
+        rule.onNodeWithTag(GUIDE_LIST_TAG).performKeyInput { pressKey(key) }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun everyChannelIsListedAndChannelsWithoutGuideSaySo() {
+        show()
+        rule.onNodeWithText("Canal Sem Guia").assertIsDisplayed()
+        rule.onNodeWithText(str(R.string.guide_no_epg)).assertIsDisplayed()
+        rule.onNodeWithText("Notícias do dia").assertIsDisplayed() // focused row shows the live programme
+    }
+
+    @Test
+    fun rightAndLeftWalkTheProgrammesOfTheFocusedRow() {
+        show()
+        press(Key.DirectionRight)
+        rule.onNodeWithText("Convidados discutem").assertIsDisplayed()
+        press(Key.DirectionLeft)
+        rule.onNodeWithText("Notícias do dia").assertIsDisplayed()
+    }
+
+    @Test
+    fun downMovesTheFocusedPanelAndOkWatchesThatChannel() {
+        show()
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        rule.onNodeWithText("Rodada do campeonato").assertIsDisplayed()
+        rule.onNodeWithText("Notícias do dia").assertDoesNotExist() // only the focused row has details
+        press(Key.DirectionCenter)
+        assertEquals("Canal Esporte", watched)
+    }
+
+    @Test
+    fun upOnTheFirstChannelLeavesToTheTopBar() {
+        show()
+        press(Key.DirectionUp)
+        assertEquals(1, exitedTop)
+    }
+}

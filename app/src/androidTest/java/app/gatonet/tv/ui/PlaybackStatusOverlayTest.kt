@@ -1,0 +1,67 @@
+package app.gatonet.tv.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.gatonet.tv.R
+import app.gatonet.tv.ui.player.FailureReason
+import app.gatonet.tv.ui.player.PlaybackStatus
+import app.gatonet.tv.ui.player.PlaybackStatusOverlay
+import app.gatonet.tv.ui.theme.GatoNetTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class PlaybackStatusOverlayTest {
+
+    @get:Rule val rule = createComposeRule()
+
+    private var status by mutableStateOf<PlaybackStatus>(PlaybackStatus.Idle)
+
+    private fun setOverlay(hint: Boolean = true) =
+        rule.setContent { GatoNetTheme { PlaybackStatusOverlay(status = status, showRetryHint = hint) } }
+
+    @Test
+    fun walksThroughLoadingRetryingPlayingAndFailed() {
+        setOverlay()
+        rule.onNodeWithText(str(R.string.playback_loading)).assertDoesNotExist()
+
+        status = PlaybackStatus.Loading
+        rule.onNodeWithText(str(R.string.playback_loading)).assertIsDisplayed()
+
+        status = PlaybackStatus.Retrying(attempt = 2, maxAttempts = 3, delayMs = 2_000)
+        rule.onNodeWithText(str(R.string.playback_retrying, 2, 3)).assertIsDisplayed()
+
+        status = PlaybackStatus.Reconnecting(attempt = 2, maxAttempts = 3) // still shown while loading
+        rule.onNodeWithText(str(R.string.playback_retrying, 2, 3)).assertIsDisplayed()
+
+        status = PlaybackStatus.Playing
+        rule.onNodeWithText(str(R.string.playback_retrying, 2, 3)).assertDoesNotExist()
+
+        status = PlaybackStatus.Failed(FailureReason.NETWORK)
+        rule.onNodeWithText(str(R.string.playback_failed_title)).assertIsDisplayed()
+        rule.onNodeWithText(str(R.string.playback_failed_network)).assertIsDisplayed()
+        rule.onNodeWithText(str(R.string.playback_retry_hint)).assertIsDisplayed()
+    }
+
+    @Test
+    fun unsupportedFormatDoesNotOfferRetry() {
+        status = PlaybackStatus.Failed(FailureReason.UNSUPPORTED)
+        setOverlay()
+        rule.onNodeWithText(str(R.string.playback_failed_unsupported)).assertIsDisplayed()
+        rule.onNodeWithText(str(R.string.playback_retry_hint)).assertDoesNotExist()
+    }
+
+    @Test
+    fun unavailableChannelExplainsTheServerRefusedIt() {
+        status = PlaybackStatus.Failed(FailureReason.UNAVAILABLE)
+        setOverlay()
+        rule.onNodeWithText(str(R.string.playback_failed_unavailable)).assertIsDisplayed()
+        rule.onNodeWithText(str(R.string.playback_retry_hint)).assertIsDisplayed()
+    }
+}

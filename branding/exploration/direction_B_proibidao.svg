@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72" ><clipPath id="xB"><circle cx="54" cy="54" r="36"/></clipPath><g clip-path="url(#xB)"><rect width="108" height="108" fill="#17181B"/>
+    <g fill="#08080A" stroke="#2176E0" stroke-width="3.0" stroke-linejoin="round">
+      <polygon points="30.62,44.5 36.5,28.0 47.47,31.8"/>
+      <polygon points="77.38,44.5 71.5,28.0 60.53,31.8"/>
+    </g>
+    <circle cx="54" cy="58" r="27" fill="#08080A" stroke="#2176E0" stroke-width="3.0"/>
+    <circle cx="54" cy="58" r="25.5" fill="#08080A"/>
+    <line x1="70.01" y1="37.51" x2="29.57" y2="66.89" stroke="#2176E0" stroke-width="3.2"/>
+    <circle cx="42.5" cy="58.5" r="9.2" fill="#2176E0"/>
+    <g stroke="#08080A" stroke-width="1.1" stroke-linecap="round">
+      <line x1="38.93" y1="59.67" x2="46.07" y2="63.03"/>
+      <line x1="46.07" y1="59.67" x2="38.93" y2="63.03"/>
+    </g>
+    <circle cx="42.5" cy="56.94" r="2.84" fill="#08080A"/>
+    <rect x="40.87" y="58.83" width="3.26" height="1.99" rx="0.53" fill="#08080A"/>
+    <circle cx="41.45" cy="57.05" r="0.84" fill="#2176E0"/>
+    <circle cx="43.55" cy="57.05" r="0.84" fill="#2176E0"/>
+    <circle cx="65" cy="58" r="6.8" fill="#EDEEF0"/>
+    <circle cx="63.8" cy="58.5" r="4.76" fill="#2176E0"/>
+    <ellipse cx="63.8" cy="58.5" rx="1.36" ry="3.74" fill="#08080A"/>
+    <polygon points="57.2,49.2 72.8,49.2 72.8,55.4 57.2,55.4" fill="#08080A"/>
+    <path d="M52,67.5 h4 l-2,2.3 z" fill="#EDEEF0" stroke="#EDEEF0" stroke-width=".9" stroke-linejoin="round"/>
+    <path d="M54,70 v1.2 M54,71.2 q-2,1.6 -3.8,0 M54,71.2 q2.4,1.4 4.6,-1.4" fill="none" stroke="#9A9CA3" stroke-width="1.1" stroke-linecap="round"/></g></svg>

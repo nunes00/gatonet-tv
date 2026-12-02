@@ -1,0 +1,88 @@
+---
+name: gatonet-code
+description: Architecture, conventions and code pitfalls of GatoNet TV (Android TV, Kotlin, Compose for TV, Media3). ALWAYS use before creating or changing Kotlin/Compose code in this project — new screen, component, player/EPG/playlist feature, refactor, bug fix, change to ViewModel, repository, cache or strings — even if the request doesn't mention "conventions". Also use when reviewing project code.
+---
+
+# GatoNet TV code
+
+**Android TV, remote-first, local-first** app (no backend). Everything is navigated with the D-pad;
+every UI decision must work with only ↑↓←→, OK and Back.
+
+## Where things live (`app/src/main/java/app/gatonet/tv/`)
+
+| Layer | Package | Rule |
+|---|---|---|
+| Models + pure logic | `core/model/` (`ChannelQueries`), `core/epg/EpgLayout.kt`, `core/epg/GuideTimeline.kt`, `core/epg/GuideNotice.kt`, `ui/player/PlaybackState.kt` | No Android, no Compose → testable on the JVM |
+| Parsers | `core/playlist/M3uParser.kt`, `core/epg/XmltvParser.kt` | Streaming; XMLTV receives the injected `XmlPullParser` |
+| Network | `core/network/` | Implements `TextFetcher` (interface) — repositories are tested with fakes |
+| Data | `core/data/` | `ChannelStore`/`EpgStore` (JSON, atomic write) + `PlaylistRepository`/`EpgRepository` |
+| Settings | `core/datastore/SettingsRepository.kt` | URLs + favorites (DataStore) |
+| DI | `AppContainer.kt` (singletons) → `MainViewModel.Factory` | Manual DI; Hilt/Room blocked by the toolchain (KSP × AGP 9.5) |
+| UI | `ui/<screen>/` (`guide`, `categories`, `settings`, `player`), `ui/components/` | `MainScreen.kt` only routes |
+
+**Before putting logic in a composable, ask whether it can be tested.** Filters, grid math,
+retry decisions, zapping: all of that already lives in pure functions in `core/` or in the player reducer,
+because that buys cheap unit tests. Composables only draw state and forward events.
+
+## Project rules (and why)
+
+- **Text only in `strings.xml`.** The default `res/values/strings.xml` is **English**; translations live in
+  `res/values-<locale>/` (today `values-pt/`). Every new string goes into **all** locales in the same change.
+  The user can force the language in Settings (`AppLanguage` + `LanguagePreference`, applied in
+  `MainActivity.attachBaseContext`): read strings from the activity/Compose context, never from the
+  Application context (it doesn't get the override). Dates: `rememberDateFormat` / `UiLocale`.
+  Errors reach the UI **typed** (`LoadError`, `FailureReason`) and the UI picks the string — the ViewModel doesn't know `Context`.
+- **Threads:** I/O on `Dispatchers.IO`, parsing (M3U/XMLTV can be MBs) on `Dispatchers.Default`.
+  Repositories receive the dispatcher as a parameter so tests can pass `Unconfined`.
+- **Validate-then-swap:** a refresh only replaces the cache if it downloaded **and** parsed something non-empty
+  (`RefreshResult.Updated`). Failure or empty keeps the previous one. Never rewrite the cache with an empty list.
+- **Cancellation:** when catching exceptions in suspend code, rethrow `CancellationException`
+  (see `guarded {}` in `Repositories.kt`).
+- **UI state:** `collectAsStateWithLifecycle`; navigation state in `rememberSaveable`.
+- **Never log a full playlist/stream URL** (they can carry credentials).
+- **Per-channel headers:** always `setDefaultRequestProperties(channel.headers)`, even when empty
+  (it's clear-and-set; otherwise the channel inherits the previous one's User-Agent/Referer).
+
+## Focus and the remote (where things break most)
+
+- **Initial focus:** use `focusRequester.requestFocusAfterLayout()` (in `ui/components/Controls.kt`),
+  not a bare `requestFocus()` in a `LaunchedEffect` — `LazyColumn` items don't exist yet and the
+  request fails silently.
+- **Text fields:** use `TvTextField`. A plain `BasicTextField` swallows ↑/↓ and traps the user;
+  `TvTextField` forwards ↑/↓ to the `FocusManager` and the keyboard's ✓ moves focus forward.
+- **Back:** the last registered `BackHandler` wins. Fullscreen has its own; `MainScreen`
+  moves focus from the list to search, and on the bar clears filters and then opens `ExitDialog` (focus on Cancel).
+- **Guide (`ui/guide/GuideList`):** **virtual** focus — a single focusable node (the list) handles ▲▼◀▶ in
+  `onPreviewKeyEvent` and the state (`focusedIndex`, `cursor`) lives in `MainScreen`. Don't make rows
+  focusable: Compose's geometric search would break the anchored panel. Time/window in `GuideTimeline` (pure).
+- **Search without keyboard:** `TvTextField(keyboardOnFocus = false)` takes focus without opening the IME; OK opens it.
+- **When leaving an overlay layer** (fullscreen, dialog) the focused node disappears and focus falls
+  somewhere else — restore it explicitly.
+- A `LaunchedEffect(list)` that touches focus: key it on the list, not `list.size` or the search
+  query (otherwise it steals focus from the field while the user types).
+
+## Lessons from the old EPG grid (removed on 2026-12-02)
+
+- Moving between rows of programmes must be **by time** (like `GuideTimeline` does), not Compose's geometric
+  focus search — it skips rows with a single long programme (distant center).
+- No `key` from the stream URL in a `LazyColumn`: repeated URLs in a user playlist would crash the app.
+
+## Player (Media3)
+
+`PlayerController` feeds the (pure) `PlaybackReducer` with ExoPlayer events and executes
+the effects (retry with 1s/2s/4s backoff). ExoPlayer loads use
+`DefaultLoadErrorHandlingPolicy(1)` so the error reaches the reducer quickly (otherwise a dead stream
+sits >90s on "Loading…"). HTTP 4xx = `UNAVAILABLE` (no automatic retry). The player is stopped
+when no video surface is visible (`previewVisible` in `MainScreen`).
+The screen stays on only with active video (`KeepScreenOn(status.keepsScreenOn)` in `MainScreen`) —
+without it the TV screensaver kicks in mid-show (the user doesn't press keys). To change error/retry
+behavior, change the reducer **and** `PlaybackReducerTest`; the controller must stay dumb.
+
+## When finishing a change
+
+1. `./gradlew :app:assembleDebug` (deprecation warnings break the build).
+2. Unit tests → skill **gatonet-unit-tests**; if you touched UI/focus → **gatonet-ui-tests**.
+3. Visible change → **gatonet-smoke-emulator** (real screenshot, not just a test).
+4. Update `CLAUDE.md` if architecture, features or limitations changed.
+5. Commits in English, short title + bullets, **no** `Co-Authored-By` line.
+   Only commit when the user asks.

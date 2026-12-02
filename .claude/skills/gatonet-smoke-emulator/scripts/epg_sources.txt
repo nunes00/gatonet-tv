@@ -1,0 +1,12 @@
+xmltv.live|https://xmltv.live/epg/br.xml.gz
+epgshare01-BR1|https://epgshare01.online/epgshare01/epg_ripper_BR1.xml.gz
+epgshare01-BR2|https://epgshare01.online/epgshare01/epg_ripper_BR2.xml.gz
+tv-guia-br|https://marcelinollima.github.io/tv-guia-br/guia.xml.gz
+limaalef-epg|https://raw.githubusercontent.com/limaalef/BrazilTVEPG/main/epg.xml
+limaalef-claro|https://raw.githubusercontent.com/limaalef/BrazilTVEPG/main/claro.xml
+limaalef-vivoplay|https://raw.githubusercontent.com/limaalef/BrazilTVEPG/main/vivoplay.xml
+limaalef-globo|https://raw.githubusercontent.com/limaalef/BrazilTVEPG/main/globo.xml
+limaalef-plutotv|https://raw.githubusercontent.com/limaalef/BrazilTVEPG/main/plutotv.xml
+lichrei-vivoplay|https://lichrei.github.io/epg-br/vivoplay.com.br.xml.gz
+epg.pw-BR|https://epg.pw/xmltv/epg_BR.xml.gz
+open-epg-brazil|https://www.open-epg.com/files/brazil1.xml.gz
