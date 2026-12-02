@@ -17,10 +17,13 @@
 - **Favorites** (hold OK), **categories**, **search** by name or number.
 - **English and Portuguese**, following the device language or picked in Settings.
 
-GatoNet TV ships with **no channels**. It doesn't provide, host or recommend content: you bring the playlist.
+GatoNet TV is a player and **hosts no content**. To get started it suggests [iptv-org](https://github.com/iptv-org/iptv)'s
+public list of Brazilian free-to-air channels and the [tv-guia-br](https://github.com/marcelinollima/tv-guia-br) guide:
+third-party projects we don't control. Replace them with your own in Settings. Whatever list you use, you're
+responsible for having the right to watch what's in it.
 
 ## Privacy
-No backend, no account, no analytics. The app talks only to the URLs you enter: the playlist, the guide and the streams.
+No backend, no account, no analytics. The app talks only to the playlist and guide set in Settings (the suggested ones or yours) and to their streams.
 
 ## Install
 Download `GatoNetTV.apk` from the [latest release](../../releases/latest) and sideload it
