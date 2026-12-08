@@ -84,6 +84,16 @@ fun MainScreen(
     var refocusGuide by remember { mutableIntStateOf(0) }
 
     val filters = GuideFilters(query, category, favoritesOnly)
+
+    // Every filter change (search, category, favorites, Back clearing them) goes through here: a new
+    // list must start "now", not on the programme picked with ◀/▶ in the previous one. Set in the same
+    // frame as the filters, so the time window never follows the old cursor.
+    fun applyFilters(f: GuideFilters) {
+        if (f != filters) cursor = null
+        query = f.query
+        category = f.category
+        favoritesOnly = f.favoritesOnly
+    }
     val allChannels = (state as? ChannelsUiState.Success)?.channels.orEmpty()
     // What the list shows — also the zap order in fullscreen.
     val channels = remember(allChannels, favorites, favoritesOnly, category, query) {
@@ -122,11 +132,7 @@ fun MainScreen(
             screen == Screen.SETTINGS -> screen = Screen.GUIDE
             guideHasFocus -> runCatching { searchFocus.requestFocus() }
             state is ChannelsUiState.NeedsUrl -> confirmExit = true
-            filters.isActive -> {
-                query = ""
-                category = null
-                favoritesOnly = false
-            }
+            filters.isActive -> applyFilters(GuideFilters())
             else -> confirmExit = true
         }
     }
@@ -156,7 +162,7 @@ fun MainScreen(
                 state = state,
                 channels = channels,
                 filters = filters,
-                onFiltersChange = { f -> query = f.query; category = f.category; favoritesOnly = f.favoritesOnly },
+                onFiltersChange = ::applyFilters,
                 onPickCategory = { pickingCategory = true },
                 onOpenSettings = { screen = Screen.SETTINGS },
                 epg = epg,
@@ -184,7 +190,7 @@ fun MainScreen(
                     channels = allChannels,
                     selected = category,
                     onPick = { picked ->
-                        category = picked
+                        applyFilters(filters.copy(category = picked))
                         pickingCategory = false
                         refocusGuide++
                     },

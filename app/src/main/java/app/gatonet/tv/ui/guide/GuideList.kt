@@ -109,6 +109,7 @@ private val FocusBarWidth = 4.dp
  * single node — the list — and [focusedIndex]/[cursor] say which channel and moment are selected:
  * ▲/▼ (and CH+/CH−) change the channel, keeping the cursor time; ◀/▶ walk the programmes of the
  * focused row; OK watches; holding OK toggles the favorite. ▲ on the first row calls [onExitTop].
+ * A new [resetKey] (the filters) puts the time window back on "now"; the caller resets [cursor].
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -121,6 +122,7 @@ fun GuideList(
     onFocusedIndexChange: (Int) -> Unit,
     cursor: Long?,
     onCursorChange: (Long?) -> Unit,
+    resetKey: Any? = null,
     onWatch: (NumberedChannel) -> Unit,
     onToggleFavorite: (NumberedChannel) -> Unit,
     onExitTop: () -> Unit,
@@ -139,7 +141,7 @@ fun GuideList(
     val focusedProgrammes = remember(epg, focused) { focused?.let { epg.programmesFor(it.channel.tvgId) }.orEmpty() }
 
     // Shared time window for every row; follows the cursor and moves as little as possible.
-    var storedStart by remember { mutableLongStateOf(GuideTimeline.defaultStart(now)) }
+    var storedStart by remember(resetKey) { mutableLongStateOf(GuideTimeline.defaultStart(now)) }
     val anchor = GuideTimeline.cursorTime(cursor, now)
     val windowStart = GuideTimeline.windowFor(storedStart, anchor)
     SideEffect { storedStart = windowStart }

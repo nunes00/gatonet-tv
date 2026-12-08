@@ -102,6 +102,7 @@ fun GuideScreen(
                         onFocusedIndexChange = onFocusedIndexChange,
                         cursor = cursor,
                         onCursorChange = onCursorChange,
+                        resetKey = filters,
                         onWatch = onWatch,
                         onToggleFavorite = onToggleFavorite,
                         onExitTop = { runCatching { searchFocus.requestFocus() } },

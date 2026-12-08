@@ -35,6 +35,9 @@ import app.gatonet.tv.ui.guide.GUIDE_LIST_TAG
 import app.gatonet.tv.ui.guide.GUIDE_PANEL_TAG
 import app.gatonet.tv.ui.guide.GuideList
 import app.gatonet.tv.ui.theme.GatoNetTheme
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -56,6 +59,7 @@ class GuideListTest {
     private val epg = EpgIndex(
         mapOf(
             "News.br" to listOf(
+                EpgProgramme("News.br", "Manhã Cedo", "Programa da manhã", now - 70 * min, now - 10 * min, null),
                 EpgProgramme("News.br", "Jornal Agora", "Notícias do dia", now - 10 * min, now + 20 * min, null),
                 EpgProgramme("News.br", "Debate Depois", "Convidados discutem", now + 20 * min, now + 50 * min, null),
             ),
@@ -74,10 +78,14 @@ class GuideListTest {
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
     }
 
+    // Hoisted like MainScreen's filters and cursor, so a test can change them from outside.
+    private val filterKey = mutableIntStateOf(0)
+    private val cursorState = mutableStateOf<Long?>(null)
+
     private fun show() {
         rule.setContent {
             var index by remember { mutableIntStateOf(0) }
-            var cursor by remember { mutableStateOf<Long?>(null) }
+            var cursor by cursorState
             GatoNetTheme {
                 GuideList(
                     channels = channels,
@@ -88,6 +96,7 @@ class GuideListTest {
                     onFocusedIndexChange = { index = it },
                     cursor = cursor,
                     onCursorChange = { cursor = it },
+                    resetKey = filterKey.intValue,
                     onWatch = { watched = it.channel.name },
                     onToggleFavorite = {},
                     onExitTop = { exitedTop++ },
@@ -163,5 +172,22 @@ class GuideListTest {
         press(Key.DirectionDown) // "Canal Sem Guia"
         inPanel("Canal Sem Guia").assertCountEquals(1) // no headline repeating the name
         rule.onNodeWithText(str(R.string.guide_no_epg_detail), substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun aNewFilterBringsTheGuideBackToNow() {
+        show()
+        val hour = SimpleDateFormat("HH:mm", Locale.getDefault())
+        // Last ruler label of the live window; a window moved back an hour doesn't reach it.
+        val liveEnd = hour.format(Date(GuideTimeline.defaultStart(now) + GuideTimeline.WINDOW_MS - GuideTimeline.SLOT_MS))
+        press(Key.DirectionLeft) // earlier programme: the window moves back an hour
+        rule.onNodeWithText("Programa da manhã").assertIsDisplayed()
+        rule.onNodeWithText(liveEnd).assertDoesNotExist()
+
+        // What MainScreen does when a filter changes (search, category, favorites).
+        rule.runOnIdle { filterKey.intValue++; cursorState.value = null }
+
+        rule.onNodeWithText("Notícias do dia").assertIsDisplayed() // the programme on air again
+        rule.onNodeWithText(liveEnd).assertIsDisplayed() // and the window back on "now"
     }
 }

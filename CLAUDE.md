@@ -105,7 +105,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
   status, progress, description; a 4dp accent stripe (same blue as the now-line) on its left edge marks it,
   dimmed while focus is in the top bar, and its number sits in an accent badge (like the ruler's "now" badge). Floating preview (PiP 224×126dp) in the bottom-right corner.
   Keys: ▲▼/CH± channel (by time) · ◀▶ programmes (window follows; −6h…+7 days) · OK fullscreen ·
-  long OK favorite · ▲ on the 1st channel → search · **Back** on the list → search (without opening the keyboard);
+  long OK favorite · a new filter (search, category, favorites, Back clearing them) puts the guide back on "now" · ▲ on the 1st channel → search · **Back** on the list → search (without opening the keyboard);
   on the bar → clears filters, then "Exit?". Focus is virtual (one focusable node = the list).
 - 399 channels, logos (Coil), **quick search** (numbers kept), counter
 - **Playback** with Media3: preview of the focused channel, **fullscreen** on OK, **Back**, volume
@@ -161,7 +161,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
   zapping/guide in `ChannelQueriesTest` and `GuideTimelineTest`, `AppLanguageTest`, `GuideNoticeTest`: **103 in total**. Run with
   `:app:testDebugUnitTest`. `org.json` and `kxml2` are `testImplementation` only (the test
   android.jar is a stub).
-- Instrumented (Compose UI, 18 — includes `GuideListTest`, `BrandTest`, `LanguagePickerTest` and `GuideNoticeBarTest`): `./gradlew :app:connectedDebugAndroidTest` with the emulator up.
+- Instrumented (Compose UI, 20 — includes `GuideListTest`, `BrandTest`, `LanguagePickerTest` and `GuideNoticeBarTest`): `./gradlew :app:connectedDebugAndroidTest` with the emulator up.
   ⚠️ Uninstalls the app at the end → **wipes the cache and favorites** on the emulator — and on **any** connected device:
   run `adb disconnect <TV_IP>:5555` first if the GP520 is on ADB. Focus tests need
   `setInTouchMode(false)` (TV is key-driven; in touch mode `clickable` doesn't get focus).
