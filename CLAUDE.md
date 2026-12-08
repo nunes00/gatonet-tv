@@ -103,7 +103,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
   2.5 h timeline; channels without EPG stay in the list with "Schedule not available".
   The focused channel opens a **fixed panel on the 3rd row** (the list scrolls under it): selected programme,
   status, progress, description; a 4dp accent stripe (same blue as the now-line) on its left edge marks it,
-  dimmed while focus is in the top bar. Floating preview (PiP 224×126dp) in the bottom-right corner.
+  dimmed while focus is in the top bar, and its number sits in an accent badge (like the ruler's "now" badge). Floating preview (PiP 224×126dp) in the bottom-right corner.
   Keys: ▲▼/CH± channel (by time) · ◀▶ programmes (window follows; −6h…+7 days) · OK fullscreen ·
   long OK favorite · ▲ on the 1st channel → search · **Back** on the list → search (without opening the keyboard);
   on the bar → clears filters, then "Exit?". Focus is virtual (one focusable node = the list).

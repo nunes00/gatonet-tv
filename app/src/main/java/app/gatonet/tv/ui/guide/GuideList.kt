@@ -294,15 +294,30 @@ private fun NowLine(windowStart: Long, now: Long) {
 }
 
 @Composable
-private fun ChannelCell(item: NumberedChannel, isFavorite: Boolean, large: Boolean, numberColor: Color) {
+private fun ChannelCell(item: NumberedChannel, isFavorite: Boolean, large: Boolean) {
     Row(Modifier.width(ChannelColumn).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            formatChannelNumber(item.number),
-            color = numberColor,
-            fontSize = if (large) 14.sp else 12.sp,
-            fontWeight = if (large) FontWeight.Bold else FontWeight.Normal,
-            modifier = Modifier.width(40.dp),
-        )
+        if (large) {
+            // Focused channel: the number sits in an accent badge, like the "now" badge on the ruler.
+            Box(Modifier.width(52.dp), contentAlignment = Alignment.CenterStart) {
+                Text(
+                    formatChannelNumber(item.number),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .clip(BlockShape)
+                        .background(MaterialTheme.colorScheme.primary)
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
+        } else {
+            Text(
+                formatChannelNumber(item.number),
+                color = GatoNetColors.Muted,
+                fontSize = 12.sp,
+                modifier = Modifier.width(40.dp),
+            )
+        }
         ChannelLogo(item.channel.logoUrl, Modifier.size(if (large) 36.dp else 26.dp))
         Spacer(Modifier.width(12.dp))
         Text(
@@ -349,7 +364,7 @@ private fun GuideRow(
             Modifier.fillMaxWidth().height(RowHeight).padding(horizontal = SidePadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ChannelCell(item, isFavorite, large = false, numberColor = GatoNetColors.Muted)
+            ChannelCell(item, isFavorite, large = false)
             Timeline(programmes, windowStart, windowEnd, now, selected = null, active = false, tall = false, hourFmt = hourFmt, measurer = measurer,
                 modifier = Modifier.weight(1f).fillMaxHeight().padding(vertical = 4.dp))
         }
@@ -385,7 +400,7 @@ private fun FocusedPanel(
             Modifier.fillMaxSize().padding(horizontal = SidePadding),
         ) {
             Row(Modifier.fillMaxWidth().height(54.dp), verticalAlignment = Alignment.CenterVertically) {
-                ChannelCell(item, isFavorite, large = true, numberColor = MaterialTheme.colorScheme.primary)
+                ChannelCell(item, isFavorite, large = true)
                 Timeline(programmes, windowStart, windowEnd, now, selected = selected, active = active, tall = true, hourFmt = hourFmt, measurer = measurer,
                     modifier = Modifier.weight(1f).fillMaxHeight().padding(vertical = 5.dp))
             }
