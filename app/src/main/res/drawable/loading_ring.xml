@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Loading ring around the cat, fullscreen (125dp).
+     Accent arc (100°) over a faint track; the arc's group spins on the RenderThread, so the UI thread
+     does no work per frame. Geometry: stroke 5dp, 2dp inside the edge (viewport 100 = 125dp). -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="125dp"
+            android:height="125dp"
+            android:viewportWidth="100"
+            android:viewportHeight="100">
+            <path
+                android:pathData="M50,3.6 A46.4,46.4 0 1,1 50,96.4 A46.4,46.4 0 1,1 50,3.6"
+                android:strokeColor="@color/loading_ring_track"
+                android:strokeWidth="4" />
+            <group
+                android:name="spin"
+                android:pivotX="50"
+                android:pivotY="50">
+                <path
+                    android:pathData="M50,3.6 A46.4,46.4 0 0,1 95.7,58.06"
+                    android:strokeColor="@color/loading_ring_accent"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="4" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target
+        android:name="spin"
+        android:animation="@animator/loading_ring_spin" />
+</animated-vector>

@@ -120,6 +120,12 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - **Guide (EPG) notice** under the top bar (`GuideNoticeBar`, pure rule `core/epg/GuideNotice.of`): loading,
   failed (with the reason, e.g. broken URL), empty guide, or no channel matched — shown **only** while no channel
   in the playlist has a schedule (a search or filter never triggers it); disappears once the guide loads.
+- **Loading = spinning cat**: while loading/buffering the video shows the brand cat inside a spinning accent ring
+  (no text; "Loading…" is its content description), transparent between them; reconnecting shows the same
+  spinner with "Reconnecting (n/3)…" under it. Errors keep the text box (nothing is loading). The ring is a native
+  AnimatedVectorDrawable (`drawable/loading_ring*.xml`, spins on the RenderThread, 60 fps). On the GP520 any animation over
+  the video costs ~16 ms per frame whatever thread drives it, so it renders many more frames while loading; chosen anyway
+  because hands-on zapping showed no perceptible lag and it looked the smoothest (numbers in the `gatonet-deploy-gp520` skill).
 - **Visible playback errors**: "Reconnecting (n/3)…" during retries; a server that
   refuses (HTTP 4xx) → "Channel unavailable" within seconds, without pointless retries.
 - The player **stops** when the preview isn't visible (Settings).

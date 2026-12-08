@@ -150,6 +150,24 @@ KEYCODE_DPAD_DOWN` (0.3 s between keys, so the preview doesn't tune) and
 and places inside draw). Repeat 2× — run-to-run variance on the GP520 is large.
 Reference (2026-11-22, compiled release): ~55–65 ms of UI per key (debug: ~150 ms).
 
+### Animations over the video (loading spinner, 2026-12-08)
+
+Compared with `dumpsys gfxinfo` (release, speed-profile, 3 interleaved rounds; 10 ▼ in the guide, 25 ▼ with
+the preview tuning, 8 channel changes in fullscreen). Averages:
+
+| Version | Guide frames / slow frames | Fullscreen frames / slow frames |
+|---|---|---|
+| B: "Loading…" text (no animation) | 429 / 330 | 163 / 92 |
+| C: Compose ring, snapped to ~30 fps | 1422 / 430 | 689 / 146 |
+| D: AnimatedVectorDrawable (RenderThread, 60 fps) — **shipped** | 2359 / 1431 | 1233 / 678 |
+
+Lessons: on the GP520 the bottleneck is drawing the frame (~16–17 ms each over the video), **not** the UI
+thread — moving the animation to the RenderThread doesn't help, cost scales with frames per second. The
+emulator (software rendering) misled: there the 30 fps cap looked enough. Percentages/medians look *better*
+with a spinner because its cheap frames dilute them: compare absolute slow-frame counts.
+Decision: D shipped because hands-on zapping on the GP520 showed no perceptible lag and D looked the smoothest.
+If users report sluggish zapping: C (30 fps) or a static cat (zero cost) are the fallbacks.
+
 ## Physical checklist (record ✅/❌ + a note for each item)
 
 1. The app appears on the Google TV home screen with the **banner**/icon.

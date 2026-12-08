@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Loading ring (drawable/loading_ring*.xml). Accent = the theme's primary (ui/theme/Theme.kt). -->
+    <color name="loading_ring_accent">#FF2176E0</color>
+    <color name="loading_ring_track">#26FFFFFF</color>
+</resources>
