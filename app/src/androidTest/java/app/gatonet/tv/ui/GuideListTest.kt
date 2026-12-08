@@ -8,7 +8,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -24,10 +27,12 @@ import app.gatonet.tv.core.model.EpgIndex
 import app.gatonet.tv.core.model.EpgProgramme
 import app.gatonet.tv.core.model.NumberedChannel
 import app.gatonet.tv.core.model.ParsedChannel
+import app.gatonet.tv.ui.guide.GUIDE_FOCUS_BAR_TAG
 import app.gatonet.tv.ui.guide.GUIDE_LIST_TAG
 import app.gatonet.tv.ui.guide.GuideList
 import app.gatonet.tv.ui.theme.GatoNetTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -127,5 +132,20 @@ class GuideListTest {
         show()
         press(Key.DirectionUp)
         assertEquals(1, exitedTop)
+    }
+
+    @Test
+    fun aSingleAccentBarMarksTheFocusedChannelAndFollowsIt() {
+        show()
+        rule.onAllNodesWithTag(GUIDE_FOCUS_BAR_TAG, useUnmergedTree = true).assertCountEquals(1)
+        val bar = rule.onNodeWithTag(GUIDE_FOCUS_BAR_TAG, useUnmergedTree = true).assertIsDisplayed().getBoundsInRoot()
+        val list = rule.onNodeWithTag(GUIDE_LIST_TAG).getBoundsInRoot()
+        assertEquals(list.left, bar.left) // at the very start of the row
+        assertTrue(bar.bottom - bar.top > bar.right - bar.left) // a vertical stripe
+        val topBefore = bar.top
+        press(Key.DirectionDown)
+        rule.onAllNodesWithTag(GUIDE_FOCUS_BAR_TAG, useUnmergedTree = true).assertCountEquals(1)
+        // Second channel: the panel (and its bar) moved one row down, with the new channel's details.
+        assertTrue(rule.onNodeWithTag(GUIDE_FOCUS_BAR_TAG, useUnmergedTree = true).getBoundsInRoot().top > topBefore)
     }
 }

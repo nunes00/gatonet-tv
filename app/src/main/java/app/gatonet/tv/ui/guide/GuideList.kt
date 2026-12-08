@@ -95,6 +95,12 @@ private val FavoriteColor = Color(0xFFE2B340)
 /** Test tag of the focusable guide list. */
 const val GUIDE_LIST_TAG = "guide_list"
 
+/** Test tag of the accent bar that marks the focused channel. */
+const val GUIDE_FOCUS_BAR_TAG = "guide_focus_bar"
+
+/** Width of the focused channel's accent bar (the now-line is 2dp; this one must read from the sofa). */
+private val FocusBarWidth = 4.dp
+
 /**
  * The unified channel list: one 2.5 h timeline row per channel (with or without EPG). Focus is a
  * single node — the list — and [focusedIndex]/[cursor] say which channel and moment are selected:
@@ -365,15 +371,23 @@ private fun FocusedPanel(
     measurer: TextMeasurer,
 ) {
     val selected = remember(programmes, cursor, now) { GuideTimeline.programmeAt(programmes, GuideTimeline.cursorTime(cursor, now)) }
-    Column(
-        Modifier.fillMaxWidth().height(PanelHeight).background(GatoNetColors.Panel).padding(horizontal = SidePadding),
-    ) {
-        Row(Modifier.fillMaxWidth().height(54.dp), verticalAlignment = Alignment.CenterVertically) {
-            ChannelCell(item, isFavorite, large = true, numberColor = MaterialTheme.colorScheme.primary)
-            Timeline(programmes, windowStart, windowEnd, now, selected = selected, active = active, tall = true, hourFmt = hourFmt, measurer = measurer,
-                modifier = Modifier.weight(1f).fillMaxHeight().padding(vertical = 5.dp))
+    Box(Modifier.fillMaxWidth().height(PanelHeight).background(GatoNetColors.Panel)) {
+        // Accent bar at the start of the row, same colour as the now-line, so the focused channel is
+        // obvious at a glance; it dims with the selection while focus is in the top bar.
+        Box(
+            Modifier.width(FocusBarWidth).fillMaxHeight().testTag(GUIDE_FOCUS_BAR_TAG)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = if (active) 1f else 0.4f)),
+        )
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = SidePadding),
+        ) {
+            Row(Modifier.fillMaxWidth().height(54.dp), verticalAlignment = Alignment.CenterVertically) {
+                ChannelCell(item, isFavorite, large = true, numberColor = MaterialTheme.colorScheme.primary)
+                Timeline(programmes, windowStart, windowEnd, now, selected = selected, active = active, tall = true, hourFmt = hourFmt, measurer = measurer,
+                    modifier = Modifier.weight(1f).fillMaxHeight().padding(vertical = 5.dp))
+            }
+            ProgrammeDetails(item, selected, now, hourFmt, Modifier.fillMaxWidth().weight(1f))
         }
-        ProgrammeDetails(item, selected, now, hourFmt, Modifier.fillMaxWidth().weight(1f))
     }
 }
 

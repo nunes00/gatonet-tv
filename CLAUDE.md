@@ -102,7 +102,8 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
   Favorites as a filter, icon-only Settings) + **single list** of all channels, each with its own
   2.5 h timeline; channels without EPG stay in the list with "Schedule not available".
   The focused channel opens a **fixed panel on the 3rd row** (the list scrolls under it): selected programme,
-  status, progress, description. Floating preview (PiP 224×126dp) in the bottom-right corner.
+  status, progress, description; a 4dp accent stripe (same blue as the now-line) on its left edge marks it,
+  dimmed while focus is in the top bar. Floating preview (PiP 224×126dp) in the bottom-right corner.
   Keys: ▲▼/CH± channel (by time) · ◀▶ programmes (window follows; −6h…+7 days) · OK fullscreen ·
   long OK favorite · ▲ on the 1st channel → search · **Back** on the list → search (without opening the keyboard);
   on the bar → clears filters, then "Exit?". Focus is virtual (one focusable node = the list).
@@ -160,7 +161,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
   zapping/guide in `ChannelQueriesTest` and `GuideTimelineTest`, `AppLanguageTest`, `GuideNoticeTest`: **103 in total**. Run with
   `:app:testDebugUnitTest`. `org.json` and `kxml2` are `testImplementation` only (the test
   android.jar is a stub).
-- Instrumented (Compose UI, 17 — includes `GuideListTest`, `BrandTest`, `LanguagePickerTest` and `GuideNoticeBarTest`): `./gradlew :app:connectedDebugAndroidTest` with the emulator up.
+- Instrumented (Compose UI, 18 — includes `GuideListTest`, `BrandTest`, `LanguagePickerTest` and `GuideNoticeBarTest`): `./gradlew :app:connectedDebugAndroidTest` with the emulator up.
   ⚠️ Uninstalls the app at the end → **wipes the cache and favorites** on the emulator — and on **any** connected device:
   run `adb disconnect <TV_IP>:5555` first if the GP520 is on ADB. Focus tests need
   `setInTouchMode(false)` (TV is key-driven; in touch mode `clickable` doesn't get focus).
