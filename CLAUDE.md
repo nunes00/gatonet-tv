@@ -115,6 +115,9 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
   (found on the GP520: the stream froze during a commercial break without ExoPlayer reporting an error)
 - **Fullscreen**: ▲▼ (and CH+/CH−) change channel within the current list (wrapping), info bar
   (number, logo, name, now/next with progress, clock) that hides after 5 s; no "LIVE" tag
+- **No reload on OK/Back**: OK on the channel already in the preview (and Back to it) keeps the stream;
+  the single shared ExoPlayer only moves to the other `PlayerView` (pure rule `keepsCurrentStream` in
+  `PlaybackState.kt`: same channel while playing/loading/reconnecting → keep; another channel, stopped or failed → restart)
 - **Real EPG** (XMLTV) inside the list itself (replaces the old Guide screen): "now" advances
   by itself; programme details in the focused channel's panel.
 - **Guide (EPG) notice** under the top bar (`GuideNoticeBar`, pure rule `core/epg/GuideNotice.of`): loading,
@@ -164,7 +167,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - Unit (JVM): M3U and XMLTV parsers (kxml2), `EpgIndex`, `EpgLayout`, `ChannelQueries`
   (favorites/categories/search), EPG gunzip, file caches and the **refresh suite**
   (`RepositoriesTest`: success, HTTP, timeout, empty, garbage → keeps the previous one), `PlaybackReducerTest` (21),
-  zapping/guide in `ChannelQueriesTest` and `GuideTimelineTest`, `AppLanguageTest`, `GuideNoticeTest`: **103 in total**. Run with
+  zapping/guide in `ChannelQueriesTest` and `GuideTimelineTest`, `AppLanguageTest`, `GuideNoticeTest`, `KeepsCurrentStreamTest`: **108 in total**. Run with
   `:app:testDebugUnitTest`. `org.json` and `kxml2` are `testImplementation` only (the test
   android.jar is a stub).
 - Instrumented (Compose UI, 20 — includes `GuideListTest`, `BrandTest`, `LanguagePickerTest` and `GuideNoticeBarTest`): `./gradlew :app:connectedDebugAndroidTest` with the emulator up.

@@ -66,7 +66,9 @@ class PlayerController(
         player.addListener(listener)
     }
 
+    /** Tunes to [channel]; a no-op when it is already playing or loading (see [keepsCurrentStream]). */
     fun play(channel: ParsedChannel) {
+        if (keepsCurrentStream(current, channel, state.status)) return
         current = channel
         dispatch(PlaybackEvent.Play)
         start(channel)

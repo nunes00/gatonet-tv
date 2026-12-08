@@ -1,6 +1,7 @@
 package app.gatonet.tv.ui.player
 
 import androidx.media3.common.PlaybackException
+import app.gatonet.tv.core.model.ParsedChannel
 
 /** Why playback gave up; the UI maps it to a localized message. */
 enum class FailureReason {
@@ -72,6 +73,19 @@ sealed interface PlaybackEvent {
 /** States in which the player is waiting for video and could hang without reporting an error. */
 val PlaybackStatus.isWaitingForVideo: Boolean
     get() = this == PlaybackStatus.Loading || this == PlaybackStatus.Buffering || this is PlaybackStatus.Reconnecting
+
+/**
+ * Whether a request to play [requested] can keep the stream already set up for [current]: true for
+ * the same channel while it plays, loads or is between reconnect attempts. Opening fullscreen on the
+ * channel in the preview (and Back from it) then only moves the shared player to another surface,
+ * instead of reloading the stream behind a spinner. A stopped player, a failure or another channel
+ * restarts; the "try again" key goes through [PlaybackEvent.Retry], not through here.
+ */
+fun keepsCurrentStream(current: ParsedChannel?, requested: ParsedChannel, status: PlaybackStatus): Boolean =
+    current == requested && when (status) {
+        PlaybackStatus.Idle, is PlaybackStatus.Failed -> false
+        else -> true
+    }
 
 data class PlaybackState(val status: PlaybackStatus = PlaybackStatus.Idle, val attempts: Int = 0)
 
