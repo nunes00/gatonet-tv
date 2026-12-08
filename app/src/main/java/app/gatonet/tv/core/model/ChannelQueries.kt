@@ -1,5 +1,8 @@
 package app.gatonet.tv.core.model
 
+import java.text.Collator
+import java.util.Locale
+
 /** Stable key for favorites: tvg-id when present, else the channel name. */
 val ParsedChannel.favoriteKey: String
     get() = tvgId?.ifBlank { null } ?: name
@@ -21,13 +24,19 @@ object ChannelQueries {
     fun favoritesOnly(channels: List<ParsedChannel>, favorites: Set<String>): List<ParsedChannel> =
         channels.filter { it.favoriteKey in favorites }
 
-    /** Category name to channel count, most populated first (ties broken by name). */
-    fun categoryCounts(channels: List<ParsedChannel>): List<Pair<String, Int>> =
-        channels.flatMap { it.categories() }
+    /**
+     * Category name to channel count, in alphabetical order. Ignores case and accents
+     * ("Educação" sits between "Documentário" and "Esportes"); names come from the playlist,
+     * so the order is the same whatever the UI language.
+     */
+    fun categoryCounts(channels: List<ParsedChannel>): List<Pair<String, Int>> {
+        val collator = Collator.getInstance(Locale.ROOT).apply { strength = Collator.PRIMARY }
+        return channels.flatMap { it.categories() }
             .groupingBy { it }
             .eachCount()
             .toList()
-            .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
+            .sortedWith(compareBy<Pair<String, Int>, String>(collator) { it.first }.thenBy { it.first })
+    }
 
     fun numbered(channels: List<ParsedChannel>): List<NumberedChannel> =
         channels.mapIndexed { i, c -> NumberedChannel(c.channelNumber ?: (i + 1), c) }

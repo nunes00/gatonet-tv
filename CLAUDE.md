@@ -127,7 +127,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
   Found on the real GP520 (screensaver after 10 min without touching the remote).
 - **Favorites**: long OK favorites (star); the Favorites button filters (combines with category and search);
   the "Hold OK…" hint only with the filter on; persisted in DataStore
-- **Categories**: dialog by `group-title` (with counts); filters the list
+- **Categories**: dialog by `group-title` (with counts, alphabetical — case/accent-insensitive); filters the list
 - **Offline cache** of channels and EPG
 - **Back**: fullscreen → list with focus on the watched channel; Settings → guide; "Exit?" dialog
   with focus on Cancel. URL fields don't trap the D-pad; the keyboard's ✓ moves on.
@@ -157,7 +157,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - Unit (JVM): M3U and XMLTV parsers (kxml2), `EpgIndex`, `EpgLayout`, `ChannelQueries`
   (favorites/categories/search), EPG gunzip, file caches and the **refresh suite**
   (`RepositoriesTest`: success, HTTP, timeout, empty, garbage → keeps the previous one), `PlaybackReducerTest` (21),
-  zapping/guide in `ChannelQueriesTest` and `GuideTimelineTest`, `AppLanguageTest`, `GuideNoticeTest`: **102 in total**. Run with
+  zapping/guide in `ChannelQueriesTest` and `GuideTimelineTest`, `AppLanguageTest`, `GuideNoticeTest`: **103 in total**. Run with
   `:app:testDebugUnitTest`. `org.json` and `kxml2` are `testImplementation` only (the test
   android.jar is a stub).
 - Instrumented (Compose UI, 17 — includes `GuideListTest`, `BrandTest`, `LanguagePickerTest` and `GuideNoticeBarTest`): `./gradlew :app:connectedDebugAndroidTest` with the emulator up.

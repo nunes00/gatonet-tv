@@ -57,9 +57,20 @@ class ChannelQueriesTest {
     }
 
     @Test
-    fun categoryCountsSortedByCountThenName() {
-        val counts = ChannelQueries.categoryCounts(listOf(globo, sbt, espn, semGrupo))
-        assertEquals(listOf("Abertos" to 2, "Esportes" to 1, "Variedades" to 1), counts)
+    fun categoryCountsSortedAlphabeticallyNotByCount() {
+        val many = listOf(ch("A", group = "Variedades"), ch("B", group = "Variedades"), ch("C", group = "Variedades"))
+        val counts = ChannelQueries.categoryCounts(listOf(globo, sbt, espn, semGrupo) + many)
+        assertEquals(listOf("Abertos" to 2, "Esportes" to 1, "Variedades" to 4), counts)
+    }
+
+    @Test
+    fun categoryCountsIgnoreCaseAndAccents() {
+        val groups = listOf("music", "Educação", "Esportes", "Animation", "Documentário", "Ébano")
+        val counts = ChannelQueries.categoryCounts(groups.map { ch(it, group = it) })
+        assertEquals(
+            listOf("Animation", "Documentário", "Ébano", "Educação", "Esportes", "music"),
+            counts.map { it.first },
+        )
     }
 
     @Test
