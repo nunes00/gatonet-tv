@@ -32,7 +32,7 @@
         <item quantity="other">%1$d canais</item>
     </plurals>
     <string name="guide_no_epg">Grade de programação não disponível</string>
-    <string name="guide_no_epg_detail">A programação deste canal aparece aqui quando o guia (EPG) estiver acessível.</string>
+    <string name="guide_no_epg_detail">A programação aparece aqui assim que o guia (EPG) incluir este canal.</string>
     <string name="guide_minutes_left">restam %1$d min</string>
     <string name="guide_starts_in">começa em %1$d min</string>
     <string name="guide_key_programmes">Programas</string>
