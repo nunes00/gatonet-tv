@@ -59,7 +59,7 @@ private class Block(
  * every ▲/▼ measure ~300 layout nodes, which was slow on the GP520. Text layouts are cached by
  * [measurer] (shared by all rows), and the row has its own graphics layer, so moving it while
  * scrolling does not redraw it. Channels without guide data show a dashed track with
- * "Sem suporte para EPG neste canal" instead of being hidden.
+ * "Schedule not available" instead of being hidden.
  */
 @Composable
 internal fun Timeline(

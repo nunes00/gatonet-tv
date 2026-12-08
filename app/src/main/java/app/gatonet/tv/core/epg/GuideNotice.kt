@@ -25,7 +25,7 @@ sealed interface GuideNotice {
         /**
          * The notice for the current state, or null when there's nothing to say. As long as at least one
          * channel has programmes (even from an older cached guide), refresh problems stay silent:
-         * validate-then-swap kept a usable guide. Otherwise every row would just read "No EPG support",
+         * validate-then-swap kept a usable guide. Otherwise every row would just read "Schedule not available",
          * hiding that the whole guide is missing.
          */
         fun of(status: EpgStatus, guide: EpgIndex, channels: List<ParsedChannel>): GuideNotice? {

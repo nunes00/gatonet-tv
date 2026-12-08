@@ -31,8 +31,8 @@
         <item quantity="one">%1$d channel</item>
         <item quantity="other">%1$d channels</item>
     </plurals>
-    <string name="guide_no_epg">No EPG support for this channel</string>
-    <string name="guide_no_epg_detail">The schedule shows up here once the guide (EPG) includes this channel.</string>
+    <string name="guide_no_epg">Schedule not available</string>
+    <string name="guide_no_epg_detail">This channel\'s schedule shows up here once the guide (EPG) is available.</string>
     <string name="guide_minutes_left">%1$d min left</string>
     <string name="guide_starts_in">starts in %1$d min</string>
     <string name="guide_key_programmes">Programmes</string>

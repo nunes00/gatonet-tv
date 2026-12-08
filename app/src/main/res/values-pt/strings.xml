@@ -31,8 +31,8 @@
         <item quantity="one">%1$d canal</item>
         <item quantity="other">%1$d canais</item>
     </plurals>
-    <string name="guide_no_epg">Sem suporte para EPG neste canal</string>
-    <string name="guide_no_epg_detail">A programação aparece aqui quando o guia (EPG) trouxer este canal.</string>
+    <string name="guide_no_epg">Grade de programação não disponível</string>
+    <string name="guide_no_epg_detail">A programação deste canal aparece aqui quando o guia (EPG) estiver acessível.</string>
     <string name="guide_minutes_left">restam %1$d min</string>
     <string name="guide_starts_in">começa em %1$d min</string>
     <string name="guide_key_programmes">Programas</string>
