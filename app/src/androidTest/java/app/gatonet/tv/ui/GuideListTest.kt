@@ -12,6 +12,9 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -29,6 +32,7 @@ import app.gatonet.tv.core.model.NumberedChannel
 import app.gatonet.tv.core.model.ParsedChannel
 import app.gatonet.tv.ui.guide.GUIDE_FOCUS_BAR_TAG
 import app.gatonet.tv.ui.guide.GUIDE_LIST_TAG
+import app.gatonet.tv.ui.guide.GUIDE_PANEL_TAG
 import app.gatonet.tv.ui.guide.GuideList
 import app.gatonet.tv.ui.theme.GatoNetTheme
 import org.junit.Assert.assertEquals
@@ -147,5 +151,17 @@ class GuideListTest {
         rule.onAllNodesWithTag(GUIDE_FOCUS_BAR_TAG, useUnmergedTree = true).assertCountEquals(1)
         // Second channel: the panel (and its bar) moved one row down, with the new channel's details.
         assertTrue(rule.onNodeWithTag(GUIDE_FOCUS_BAR_TAG, useUnmergedTree = true).getBoundsInRoot().top > topBefore)
+    }
+
+    @Test
+    fun panelOfAChannelWithoutGuideDoesNotRepeatTheChannelName() {
+        show()
+        fun inPanel(text: String) = rule.onAllNodes(hasText(text) and hasAnyAncestor(hasTestTag(GUIDE_PANEL_TAG)), useUnmergedTree = true)
+        // With a guide: name once (channel cell), programme as the headline.
+        inPanel("Canal Notícias").assertCountEquals(1)
+        inPanel("Jornal Agora").assertCountEquals(1)
+        press(Key.DirectionDown) // "Canal Sem Guia"
+        inPanel("Canal Sem Guia").assertCountEquals(1) // no headline repeating the name
+        rule.onNodeWithText(str(R.string.guide_no_epg_detail), substring = true).assertIsDisplayed()
     }
 }

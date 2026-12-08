@@ -95,6 +95,9 @@ private val FavoriteColor = Color(0xFFE2B340)
 /** Test tag of the focusable guide list. */
 const val GUIDE_LIST_TAG = "guide_list"
 
+/** Test tag of the focused channel's panel. */
+const val GUIDE_PANEL_TAG = "guide_panel"
+
 /** Test tag of the accent bar that marks the focused channel. */
 const val GUIDE_FOCUS_BAR_TAG = "guide_focus_bar"
 
@@ -371,7 +374,7 @@ private fun FocusedPanel(
     measurer: TextMeasurer,
 ) {
     val selected = remember(programmes, cursor, now) { GuideTimeline.programmeAt(programmes, GuideTimeline.cursorTime(cursor, now)) }
-    Box(Modifier.fillMaxWidth().height(PanelHeight).background(GatoNetColors.Panel)) {
+    Box(Modifier.fillMaxWidth().height(PanelHeight).background(GatoNetColors.Panel).testTag(GUIDE_PANEL_TAG)) {
         // Accent bar at the start of the row, same colour as the now-line, so the focused channel is
         // obvious at a glance; it dims with the selection while focus is in the top bar.
         Box(
@@ -386,14 +389,13 @@ private fun FocusedPanel(
                 Timeline(programmes, windowStart, windowEnd, now, selected = selected, active = active, tall = true, hourFmt = hourFmt, measurer = measurer,
                     modifier = Modifier.weight(1f).fillMaxHeight().padding(vertical = 5.dp))
             }
-            ProgrammeDetails(item, selected, now, hourFmt, Modifier.fillMaxWidth().weight(1f))
+            ProgrammeDetails(selected, now, hourFmt, Modifier.fillMaxWidth().weight(1f))
         }
     }
 }
 
 @Composable
 private fun ProgrammeDetails(
-    item: NumberedChannel,
     programme: EpgProgramme?,
     now: Long,
     hourFmt: SimpleDateFormat,
@@ -401,15 +403,18 @@ private fun ProgrammeDetails(
 ) {
     Row(modifier.padding(top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1.5f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (programme != null) StatusLine(programme, now, hourFmt)
-            Text(
-                programme?.title ?: item.channel.name,
-                color = MaterialTheme.colorScheme.onBackground,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            // No programme: the channel name is already in the row above, so nothing is repeated here.
+            if (programme != null) {
+                StatusLine(programme, now, hourFmt)
+                Text(
+                    programme.title,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         Spacer(Modifier.width(24.dp))
         Text(
