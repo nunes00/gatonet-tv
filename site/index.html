@@ -97,7 +97,6 @@ h2 small{display:block;color:var(--blue);font-size:13px;letter-spacing:.2em;text
 .scr .pg span{display:block;overflow:hidden;text-overflow:ellipsis}
 .scr .pg.sel{background:var(--blue);color:#fff;font-weight:500} .scr .pg.sel i{color:#E3EEFC}
 .scr .pg.sel::after{content:"";position:absolute;left:0;bottom:0;height:calc(4*var(--u));width:var(--p,40%);background:#fff}
-.scr .noepg{position:absolute;inset:0;background:var(--bg);border:calc(2*var(--u)) dashed var(--hl);border-radius:calc(4*var(--u));display:flex;align-items:center;padding-left:calc(24*var(--u));color:var(--mu);font-size:calc(24*var(--u))}
 .scr .nowline{position:absolute;top:calc(184*var(--u));bottom:0;width:calc(3*var(--u));background:var(--blue);z-index:0}
 .scr .panel{position:relative;height:calc(200*var(--u));background:#16171A;border-bottom:1px solid #1d1e22}
 .scr .panel .l{position:absolute;left:calc(56*var(--u));top:calc(30*var(--u))}
@@ -370,7 +369,6 @@ footer .r{margin-left:auto}
     ['007', 'Caixa de Papelão', 'CP', null],
     ['008', 'Rede Sachê', 'RS', [['20:00', '21:30', 'Cozinha de Bigodes'], ['21:30', '22:00', 'Receita Rápida'], ['22:00', '23:00', 'Sabor da Noite']]]
   ];
-  var noEpg = { en: 'Schedule not available', pt: 'Grade de programação não disponível' };
   function both(o) { return '<span lang="en">' + o.en + '</span><span lang="pt">' + o.pt + '</span>'; }
   var h = '<div class="bar"><img src="assets/cat.svg" alt="">' +
     '<div class="pill" style="width:calc(520*var(--u))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>' + both({ en: 'Search channel…', pt: 'Buscar canal…' }) + '</div>' +
@@ -395,8 +393,8 @@ footer .r{margin-left:auto}
     }
     var on = c[0] === '003';
     h += '<div class="row' + (on ? ' on' : '') + '"><span class="num">' + c[0] + '</span><span class="lg">' + c[2] + '</span><span class="nm">' + c[1] + '</span><div class="tl">';
-    if (!c[3]) h += '<div class="noepg">' + both(noEpg) + '</div>';
-    else c[3].forEach(function (p) {
+    // A channel without a schedule keeps an empty track, like the app.
+    if (c[3]) c[3].forEach(function (p) {
       var a = pct(t(p[0])), b = pct(t(p[1]));
       if (b <= a) return;
       h += '<div class="pg' + (p[3] ? ' sel' : '') + '" style="left:calc(' + a + '% + 3px);width:calc(' + (b - a) + '% - 6px)' +

@@ -116,6 +116,7 @@ class GuideListTest {
     fun everyChannelIsListedAndChannelsWithoutGuideSaySo() {
         show()
         rule.onNodeWithText("Canal Sem Guia").assertIsDisplayed()
+        // The row draws an empty track; the notice stays in its semantics for screen readers.
         rule.onNodeWithText(str(R.string.guide_no_epg)).assertIsDisplayed()
         rule.onNodeWithText("Notícias do dia").assertIsDisplayed() // focused row shows the live programme
     }
@@ -171,7 +172,8 @@ class GuideListTest {
         inPanel("Jornal Agora").assertCountEquals(1)
         press(Key.DirectionDown) // "Canal Sem Guia"
         inPanel("Canal Sem Guia").assertCountEquals(1) // no headline repeating the name
-        rule.onNodeWithText(str(R.string.guide_no_epg_detail), substring = true).assertIsDisplayed()
+        inPanel(str(R.string.guide_no_epg)).assertCountEquals(1) // the notice is said once
+        rule.onNodeWithText(str(R.string.guide_no_epg_detail)).assertIsDisplayed()
     }
 
     @Test

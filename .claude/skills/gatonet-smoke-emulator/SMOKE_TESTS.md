@@ -18,7 +18,8 @@ with the Portuguese strings from `res/values-pt/strings.xml`.
 ## Checklist
 1. **Add playlist** — the first run shows "Add sources"; paste/confirm the URL → it loads.
 2. **Guide loads** — the ruler shows "N channels" (e.g. 399); each row with number, logo, name and a
-   2.5 h timeline; channels without EPG stay in the list with "Schedule not available".
+   2.5 h timeline; channels without EPG stay in the list with an empty track (no box, no text, so rows with a schedule stand out);
+   focused, their panel shows one centred notice ("Schedule not available" + how it gets filled).
 3. **Logos** — thumbnails appear when the channel has a `tvg-logo` (e.g. GloboNews, Gloob).
 4. **Search** — typing "glob" filters to GloboNews/Globoplay/Rede Globo live.
 5. **Preview** — focusing an on-air channel plays the video in the floating preview (bottom-right corner).

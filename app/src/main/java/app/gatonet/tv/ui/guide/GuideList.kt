@@ -1,7 +1,5 @@
 package app.gatonet.tv.ui.guide
 
-import app.gatonet.tv.ui.components.rememberDateFormat
-import app.gatonet.tv.ui.components.UiLocale
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -21,6 +19,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -47,7 +46,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -56,9 +54,11 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -74,7 +74,9 @@ import app.gatonet.tv.core.model.EpgProgramme
 import app.gatonet.tv.core.model.NumberedChannel
 import app.gatonet.tv.core.model.favoriteKey
 import app.gatonet.tv.ui.components.ChannelLogo
+import app.gatonet.tv.ui.components.UiLocale
 import app.gatonet.tv.ui.components.formatChannelNumber
+import app.gatonet.tv.ui.components.rememberDateFormat
 import app.gatonet.tv.ui.theme.GatoNetColors
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -84,6 +86,7 @@ private val ChannelColumn = 250.dp
 private val SidePadding = 28.dp
 private val RowHeight = 44.dp
 private val PanelHeight = 150.dp
+private val PanelTopRowHeight = 54.dp // channel cell + timeline at the top of the focused panel
 
 /** The focused row is kept in this list position (third row) so the list scrolls under it. */
 const val GUIDE_ANCHOR_ROW = 2
@@ -398,16 +401,55 @@ private fun FocusedPanel(
             Modifier.width(FocusBarWidth).fillMaxHeight().testTag(GUIDE_FOCUS_BAR_TAG)
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = if (active) 1f else 0.4f)),
         )
+        if (programmes.isEmpty()) {
+            // No guide for this channel: the channel stays where it always is (nothing jumps while
+            // zapping) and the whole area to its right becomes one centred notice, said once.
+            Row(Modifier.fillMaxSize().padding(horizontal = SidePadding)) {
+                Box(Modifier.height(PanelTopRowHeight)) { ChannelCell(item, isFavorite, large = true) }
+                NoGuideNotice(Modifier.weight(1f).fillMaxHeight())
+            }
+            return@Box
+        }
         Column(
             Modifier.fillMaxSize().padding(horizontal = SidePadding),
         ) {
-            Row(Modifier.fillMaxWidth().height(54.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().height(PanelTopRowHeight), verticalAlignment = Alignment.CenterVertically) {
                 ChannelCell(item, isFavorite, large = true)
                 Timeline(programmes, windowStart, windowEnd, now, selected = selected, active = active, tall = true, hourFmt = hourFmt, measurer = measurer,
                     modifier = Modifier.weight(1f).fillMaxHeight().padding(vertical = 5.dp))
             }
             ProgrammeDetails(selected, now, hourFmt, Modifier.fillMaxWidth().weight(1f))
         }
+    }
+}
+
+/** The focused panel of a channel without guide data: a headline and one supporting line, centred. */
+@Composable
+private fun NoGuideNotice(modifier: Modifier) {
+    Column(
+        modifier,
+        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            stringResource(R.string.guide_no_epg),
+            color = GatoNetColors.Muted,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            stringResource(R.string.guide_no_epg_detail),
+            color = GatoNetColors.Muted.copy(alpha = 0.8f),
+            fontSize = 12.sp,
+            lineHeight = 17.sp,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 420.dp),
+        )
     }
 }
 

@@ -9,9 +9,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
@@ -41,7 +39,6 @@ private const val MIN_TEXT_MS = 8 * 60_000L
 
 private val SelectedDimmed = Color(0xFF2A3E5C)
 private val TallBlock = Color(0xFF1E2026)
-private val DashColor = Color(0xFF33353B)
 
 /** One programme block, precomputed outside the draw pass. */
 private class Block(
@@ -58,8 +55,8 @@ private class Block(
  * times and the progress bar of the programme on air. The Box/Column/Text-per-block version made
  * every ▲/▼ measure ~300 layout nodes, which was slow on the GP520. Text layouts are cached by
  * [measurer] (shared by all rows), and the row has its own graphics layer, so moving it while
- * scrolling does not redraw it. Channels without guide data show a dashed track with
- * "Schedule not available" instead of being hidden.
+ * scrolling does not redraw it. Channels without guide data stay in the list with an empty track:
+ * nothing drawn, so rows with a schedule stand out (the focused panel says why it is empty).
  */
 @Composable
 internal fun Timeline(
@@ -76,7 +73,6 @@ internal fun Timeline(
 ) {
     val primary = MaterialTheme.colorScheme.primary
     val onBackground = MaterialTheme.colorScheme.onBackground
-    val background = MaterialTheme.colorScheme.background
     val noEpg = stringResource(R.string.guide_no_epg)
     val blocks = remember(programmes, windowStart, windowEnd, now, hourFmt) {
         layoutBlocks(programmes, windowStart, windowEnd, now, hourFmt)
@@ -88,17 +84,13 @@ internal fun Timeline(
     val titleStyle = remember(tall) { TextStyle(fontSize = if (tall) 14.sp else 12.sp) }
     val titleSelectedStyle = remember(tall) { titleStyle.copy(fontWeight = FontWeight.SemiBold) }
     val timeStyle = remember(tall) { TextStyle(fontSize = if (tall) 11.sp else 10.sp) }
-    val noEpgStyle = remember { TextStyle(fontSize = 12.sp) }
 
     Spacer(
         modifier
             .graphicsLayer()
             .semantics { text = description }
             .drawBehind {
-                if (programmes.isEmpty()) {
-                    drawNoEpgTrack(noEpg, measurer, noEpgStyle, background)
-                    return@drawBehind
-                }
+                if (programmes.isEmpty()) return@drawBehind // empty track; the now-line shows through
                 blocks.forEach { b ->
                     val isSelected = b.programme == selected
                     val live = b.progress != null
@@ -197,17 +189,3 @@ private fun measure(measurer: TextMeasurer, text: String, style: TextStyle, maxW
         maxLines = 1,
         constraints = Constraints(maxWidth = maxWidth),
     )
-
-/** Dashed, opaque track (it hides the now-line) with the no-EPG notice. */
-private fun DrawScope.drawNoEpgTrack(text: String, measurer: TextMeasurer, style: TextStyle, background: Color) {
-    val w = size.width - 3.dp.toPx()
-    val radius = CornerRadius(3.dp.toPx())
-    drawRoundRect(background, Offset.Zero, Size(w, size.height), radius)
-    drawRoundRect(
-        DashColor, Offset.Zero, Size(w, size.height), radius,
-        style = Stroke(width = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))),
-    )
-    val pad = 12.dp.toPx()
-    val layout = measure(measurer, text, style, (w - 2 * pad).toInt().coerceAtLeast(1), TextOverflow.Ellipsis)
-    drawText(layout, color = GatoNetColors.Dim, topLeft = Offset(pad, (size.height - layout.size.height) / 2f))
-}

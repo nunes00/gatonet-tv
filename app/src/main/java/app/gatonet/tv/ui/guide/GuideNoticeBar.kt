@@ -23,7 +23,7 @@ fun GuideNoticeBar(notice: GuideNotice, modifier: Modifier = Modifier) {
     }
     Text(
         text,
-        // Loading is routine; a problem must stand out from the muted "Schedule not available" rows.
+        // Loading is routine; a problem must stand out from the quiet, empty rows of channels without a schedule.
         color = if (notice == GuideNotice.Loading) GatoNetColors.Muted else MaterialTheme.colorScheme.onBackground,
         fontSize = 13.sp,
         maxLines = 2,

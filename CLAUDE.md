@@ -100,7 +100,8 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - Add/edit **M3U and EPG URLs** in Settings (defaults: iptv-org BR + tv-guia-br)
 - **Main guide without sidebar (concept F, 2026-11-22)**: top bar (search, Category in a dialog,
   Favorites as a filter, icon-only Settings) + **single list** of all channels, each with its own
-  2.5 h timeline; channels without EPG stay in the list with "Schedule not available".
+  2.5 h timeline; channels without EPG stay in the list with an empty track (no box, no text, so rows with a schedule stand out);
+  focused, their panel shows one centred notice ("Schedule not available" + how it gets filled).
   The focused channel opens a **fixed panel on the 3rd row** (the list scrolls under it): selected programme,
   status, progress, description; a 4dp accent stripe (same blue as the now-line) on its left edge marks it,
   dimmed while focus is in the top bar, and its number sits in an accent badge (like the ruler's "now" badge). Floating preview (PiP 224×126dp) in the bottom-right corner.
