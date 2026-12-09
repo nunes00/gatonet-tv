@@ -51,7 +51,8 @@ android {
                 logger.warn("No keystore.properties: the release APK is signed with the DEBUG key (sideload tests only)")
                 signingConfigs.getByName("debug")
             }
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

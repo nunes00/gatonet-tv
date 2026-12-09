@@ -26,7 +26,7 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 
 ./gradlew :app:assembleDebug            # APK: app/build/outputs/apk/debug/app-debug.apk
-./gradlew :app:assembleRelease          # for the GP520 (~2× smoother); release key if keystore.properties exists, else debug key
+./gradlew :app:assembleRelease          # for the GP520 (~2× smoother); R8 minify + resource shrinking (~2.7 MB vs 11 MB unshrunk); release key if keystore.properties exists, else debug key
 ./gradlew :app:testDebugUnitTest        # unit tests (JVM)
 
 # Emulator (AVDs already created: tv_gtv_api36, tv_gtv_api34)
