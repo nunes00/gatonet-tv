@@ -95,6 +95,22 @@ Measured with `framestats` (method in the gatonet-deploy-gp520 skill), 10× ▼ 
 The biggest gain came from the **release** build (always install it on the projector). Canvas + fixed panel
 cut recomposition by ~25–35%. To go further: a system trace (Perfetto) to find the rest.
 
+## GP520 — R8 release vs unshrunk release (2026-12-09, build RTMA.250416.017)
+A/B interleaved (B, A, B, A), both release + `speed-profile`, same key and data; 382 channels from cache.
+Cold start = `am start -W` TotalTime after force-stop (3 per round); PSS from `dumpsys meminfo`;
+guide = gfxinfo over 10× ▼ (0.3 s apart); fullscreen = 8 zaps (2.5 s apart).
+
+| Metric | No R8 (db6b0b9) | R8 (80b0555) |
+|---|---|---|
+| APK | 11 MB | 2.7 MB |
+| Cold start (ms) | 1276–1941 (typ. ~1280) | 793–945 (typ. ~800) |
+| PSS after the run | 152 / 167 MB | 137 / 128 MB |
+| Guide: janky frames · p99 | 207, 170 · 101, 109 ms | 168, 137 · 65, 46 ms |
+| Fullscreen zapping: janky frames | 114, 225 | 126, 254 |
+
+R8 opens ~35% faster, uses ~15% less memory and cuts the guide's worst frames; fullscreen zapping is
+unchanged (dominated by stream tuning and the loading ring, see the deploy skill). No crashes.
+
 ## Notes
 - **Cleartext required:** several IPTV streams are HTTP. `android:usesCleartextTraffic="true"`
   in the manifest is needed (without it, GloboNews/AgroCanal fail with
