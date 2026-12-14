@@ -36,6 +36,17 @@ last frame while the next channel buffers.
 for the desktop JVM (`build.gradle.kts` points at them); `M3uParser` parsed the 382-channel
 playlist as-is.
 
+## Cross-platform probe (CI)
+`Probe.kt` is a headless run of the same vlcj callback surface (no window, no display): it decodes
+a public HLS test stream (pass/fail control, ≥ 10 fps) plus a few playlist channels
+(informational: IPTV servers may refuse datacenter IPs) and writes a table to the job summary.
+
+```bash
+./gradlew -p spikes/desktop-player probe -PprobeSeconds=12
+```
+`.github/workflows/desktop-probe.yml` runs it on Linux x64, Windows x64, macOS arm64 and macOS
+Intel, each with VLC from the system package manager (apt, Chocolatey, Homebrew).
+
 ## Costs and caveats for the real port
 - Two copies per frame (native buffer → `ByteArray` → Skia bitmap). Fine at 1080p30; 4K60 would
   want a direct copy into Skia pixel memory (or the libmpv OpenGL path).

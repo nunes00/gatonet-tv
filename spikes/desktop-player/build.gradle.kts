@@ -23,3 +23,13 @@ compose.desktop {
         jvmArgs += listOf("-Xmx512m")
     }
 }
+
+// Headless libVLC probe (no window): ./gradlew -p spikes/desktop-player probe [-PprobeSeconds=12]
+tasks.register<JavaExec>("probe") {
+    group = "verification"
+    description = "Decodes a control stream and a few playlist channels with libVLC, headless."
+    mainClass = "spike.ProbeKt"
+    classpath = sourceSets.main.get().runtimeClasspath
+    args(providers.gradleProperty("probeSeconds").orElse("12").get())
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}

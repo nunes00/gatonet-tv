@@ -1,0 +1,52 @@
+# Desktop spike: proves libVLC (via vlcj) loads and decodes video headless on every desktop
+# target we plan to ship. Results land in each job's summary. See spikes/desktop-player/README.md.
+name: Desktop libVLC probe
+
+on:
+  push:
+    branches: [spike/desktop-player]
+    paths:
+      - spikes/desktop-player/**
+      - .github/workflows/desktop-probe.yml
+  workflow_dispatch:
+
+jobs:
+  probe:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux x64, os: ubuntu-latest }
+          - { name: Windows x64, os: windows-latest }
+          - { name: macOS arm64, os: macos-latest }
+          - { name: macOS Intel x64, os: macos-15-intel }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install VLC (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y vlc libvlc-dev
+
+      - name: Install VLC (Windows)
+        if: runner.os == 'Windows'
+        run: choco install vlc -y --no-progress
+
+      - name: Install VLC (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install --cask vlc
+          xattr -dr com.apple.quarantine /Applications/VLC.app || true
+          file /Applications/VLC.app/Contents/MacOS/lib/libvlc.dylib
+
+      - name: Probe
+        shell: bash
+        run: ./gradlew -p spikes/desktop-player probe -PprobeSeconds=12 --console=plain
