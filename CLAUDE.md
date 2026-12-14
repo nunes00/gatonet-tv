@@ -76,9 +76,10 @@ Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`)
   without it, an installed VLC is used); `player/VlcCheck` = `GatoNet TV --check-vlc` (loads it headless, exit code).
 - **Installers** (step 5): MSI (Windows x64), DMG (macOS Apple Silicon and Intel, one each), AppImage (Linux x64),
   each built on its own OS by `.github/workflows/release.yml` (tag `v*` → attached to the GitHub Release; PRs touching
-  the desktop and manual runs → artifacts only). `desktop/vlc/prepare_vlc.sh <target>` puts libVLC 3.0.24 into
-  `desktop/build/vlc-resources/<target>/vlc` (Compose's `appResourcesRootDir`): VideoLAN's official build checked against
-  its `.sha256` on Windows/macOS, Ubuntu 22.04's packages + their libraries (rpath via patchelf) on Linux; VLC's own GUI
+  the desktop and manual runs → artifacts only). `desktop/vlc/prepare_vlc.sh <target>` puts libVLC into
+  `desktop/build/vlc-resources/<target>/vlc` (Compose's `appResourcesRootDir`): VideoLAN's official 3.0.24 checked against
+  its `.sha256` on Windows/macOS, Ubuntu 22.04's packages (3.0.16, listed in `vlc-licenses/packages.txt`) + their
+  libraries (rpath via patchelf) on Linux; VLC's own GUI
   plugins are dropped. Licence texts and the source offer ship in `vlc-licenses/` (`desktop/vlc/licenses/`).
   Icons: `desktop/icons/` (generated from the brand by `make_icons.py`, run by `sync_brand.sh`; the Mac one is the bare
   cat, because macOS 26 puts any icon not made in Icon Composer on a light plate, where a dark tile shrinks). Installer version =

@@ -13,7 +13,7 @@
 # libraries they need, with their search path set to the bundle (patchelf).
 set -euo pipefail
 
-VLC_VERSION=3.0.24
+VLC_VERSION=3.0.24 # VideoLAN's builds (Windows, macOS); Linux gets the distribution's own 3.0.x
 BASE=https://download.videolan.org/pub/videolan/vlc/$VLC_VERSION
 
 target=${1:?target: macos-arm64 | macos-x64 | windows-x64 | linux-x64}
@@ -81,6 +81,8 @@ case $target in
     cp -rL "$multiarch/vlc/plugins" "$out/plugins"
     rm -rf "$out/plugins/gui"
     dpkg-query -W -f='${Package} ${Version}\n' 'libvlc*' 'vlc-plugin-*' > "$root/common/vlc-licenses/packages.txt"
+    # The version actually bundled (Ubuntu 22.04: 3.0.16), for the summary below.
+    VLC_VERSION="$(dpkg-query -W -f='${Version}' libvlc5 | sed -E 's/^[0-9]+://; s/[-+~].*//') (Ubuntu)"
     # Libraries the plugins need that a desktop can't be counted on to have. The ones every desktop has
     # (glibc, graphics, audio servers, X11/Wayland, D-Bus…) stay out: bundling those breaks on other systems.
     keep_out='^(ld-linux|libc|libm|libdl|libpthread|librt|libresolv|libutil|libgcc_s|libstdc\+\+|libGL|libEGL|libGLX|libGLdispatch|libOpenGL|libdrm|libgbm|libvulkan|libX|libxcb|libwayland|libasound|libpulse|libdbus|libsystemd|libudev|libfontconfig|libfreetype|libexpat|libz)\.'
