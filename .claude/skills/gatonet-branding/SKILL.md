@@ -17,7 +17,7 @@ any tweak propagates to every asset at once. Rules and decisions: `branding/BRAN
    - **face constants:** `NOSE_D`, `WHISKERS_L` and `WHISKERS_R`;
    - **wordmark:** `glyph()`, `KERN` and `wordmark()`, hand-drawn, no font;
    - **assets:** `lockup()`, `hero()` (cat on the edge), `banner()` and `in_app_vectors()` (in-app drawables);
-   - **palette:** the constants at the top, which mirror `ui/theme/Theme.kt`. Change both together.
+   - **palette:** the constants at the top, which mirror `ui/src/commonMain/kotlin/app/gatonet/tv/ui/shared/theme/Theme.kt` (`DarkPalette`, `GatoNetColors`). Change both together.
 2. **Show before applying.** For aesthetic choices, generate a side-by-side comparison
    (current × proposal, at 300/96/48/24 px) and send it to the user with `SendUserFile`. They decide by looking.
    The user cannot see files with relative paths in the preview pane: send a PNG or the
@@ -26,7 +26,8 @@ any tweak propagates to every asset at once. Rules and decisions: `branding/BRAN
    ```bash
    .claude/skills/gatonet-branding/scripts/sync_brand.sh --png
    ```
-   Runs the script and copies only the generated XMLs from `branding/android/res/` to `app/src/main/res/`.
+   Runs the script and copies only the generated XMLs from `branding/android/res/`: launcher assets (`ic_launcher*`, `app_banner`) to
+   `app/src/main/res/`, the screen drawables (`brand_*`) to `ui/src/androidMain/res/`.
    `--png` uses headless Google Chrome, which takes about 1 min.
 4. **Changed the name or the icon?** Bump `versionCode` in `app/build.gradle.kts`. The Google TV launcher
    caches the name per version: it swaps the icon but keeps the old name, even after a reboot
@@ -48,7 +49,7 @@ The `svg_to_vector()` converter understands circle, ellipse, rect, polygon, line
 fill/stroke inheritance. It does **not** understand `mask`, `clipPath` or `transform`: for transformed assets, use
 `_flatten()` (as in `banner_vector_svg()`).
 
-## Brand on screens (`ui/components/Brand.kt`)
+## Brand on screens (`ui/components/Brand.kt`, in `:ui`)
 
 | Component | Where | Rule |
 |---|---|---|
@@ -71,7 +72,7 @@ Tone: wry and clever, never childish. The `expressive` cat (raised eyebrow) only
 
 ## Don't
 
-- Hand-edit `app/src/main/res/**/brand_*`, `ic_launcher*` or `app_banner.xml`: all of it is generated.
+- Hand-edit `ui/src/androidMain/res/**/brand_*`, `ic_launcher*` or `app_banner.xml`: all of it is generated.
 - Use blue as the icon background, or use gradients, glow or neon.
 - Bring the mouth back, move the eye patch to the other side, add a hat, sword or ship.
 - Retype "GatoNet" in a font: use `brand_wordmark` or the files in `logo/`.

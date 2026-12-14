@@ -100,21 +100,24 @@ internal class ExoPlaybackEngine(
  * The app's player: the shared [PlaybackSession] (status, retries, stall watchdog) on an
  * ExoPlayer engine. [player] is exposed only for [PlayerSurface]. Main thread only.
  */
-class PlayerController internal constructor(private val engine: ExoPlaybackEngine, scope: CoroutineScope) {
+class PlayerController internal constructor(private val engine: ExoPlaybackEngine, scope: CoroutineScope) : VideoPlayer {
     private val session = PlaybackSession(engine, scope)
 
     val player: ExoPlayer get() = engine.player
-    val status: StateFlow<PlaybackStatus> = session.status
+    override val status: StateFlow<PlaybackStatus> = session.status
 
     /** Tunes to [channel]; a no-op when it is already playing or loading (see [keepsCurrentStream]). */
-    fun play(channel: ParsedChannel) = session.play(channel)
+    override fun play(channel: ParsedChannel) = session.play(channel)
 
     /** Manual retry ("Try again"): restarts the current channel with a fresh retry budget. */
-    fun retry() = session.retry()
+    override fun retry() = session.retry()
 
-    fun stop() = session.stop()
+    override fun stop() = session.stop()
 
     fun release() = session.release()
+
+    @Composable
+    override fun Surface(modifier: Modifier) = PlayerSurface(this, modifier)
 }
 
 @OptIn(UnstableApi::class)

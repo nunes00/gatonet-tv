@@ -45,29 +45,46 @@ On macOS 26 + emulator 37.2.13 the **emulator window receives no clicks/keys**
 - a real device (**GP520**) via ADB sideload.
 Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`).
 
-## Architecture (two modules, package boundaries)
+## Architecture (three modules, package boundaries)
 - **`:core`** (`core/src/main/kotlin/app/gatonet/tv/core/`) — plain **Kotlin/JVM** library, no `android.*`: the code
   shared with the planned desktop app (every target is a JVM, so no KMP needed; becomes KMP only if iOS comes).
   Platform pieces are injected: the XML pull parser, the settings `DataStore`, the cache `File`s. `org.json` and
   `kxml2` are `compileOnly` (Android ships them in the platform; bundling them would duplicate platform classes).
-- **`:app`** (`app/src/main/java/app/gatonet/tv/`) — Android TV: UI, player, DI, `LanguagePreference` (SharedPreferences).
+- **`:ui`** (`ui/src/`) — **Compose Multiplatform** library (Android + desktop JVM) with **every screen**, the
+  ViewModel, the theme and the UI strings. `commonMain` is the shared code; `androidMain` implements the platform
+  pieces with exactly what the TV used before (tv-material3, `BackHandler`, AVD ring, Android vector drawables), so
+  the TV look and performance stay as they are; `desktopMain` has its own (the desktop app fills them in, step 4).
+  Screens never import `androidx.tv.material3` (the app doesn't even depend on it). Compose Multiplatform 1.9.3 on
+  Android is plain androidx.compose (the app resolves 1.10.3; lifecycle, icons and Coil resolve to the same androidx
+  artifacts as before).
+- **`:app`** (`app/src/main/java/app/gatonet/tv/`) — Android TV host: player (ExoPlayer), DI, `LanguagePreference`.
+
+`:ui` files (`ui/src/commonMain/kotlin/app/gatonet/tv/ui/`, packages unchanged from when they lived in `:app`):
+- `MainScreen.kt` — host only: state (filters, focused channel, time cursor) + guide/Settings/fullscreen routing;
+  receives the `MainViewModel` and the `VideoPlayer` from the platform host
+- `MainViewModel.kt` — receives dependencies through the constructor (the app builds its factory); UI state
+- `guide/` — **main screen (concept F, no sidebar)**: `GuideScreen` (assembles everything), `GuideToolbar`
+  (search, Category, Favorites, icon-only Settings button, clock), `GuideList` (single list with a
+  2.5 h timeline per channel + the focused channel's panel as a fixed layer on the 3rd row),
+  `TimelineCanvas` (each timeline row drawn in a single node), `FloatingPreview` (PiP), `GuideNoticeBar` (EPG notice)
+- `components/` — `Controls` (button, `TvTextField`, logo, badge, divider), `Brand` (cat/wordmark/signature/brand message),
+  `UiLocale` (UI locale + `rememberDateFormat`), `Platform.kt` (**expect/actual**: `PlatformBackHandler`, `KeepScreenOn`,
+  UI locale, `brandPainter`, `LoadingRing`; `LocalAppVersion` provided by the host) · `categories/` (dialog picker) ·
+  `settings/SourcesForm.kt`
+- `player/` — `VideoPlayer` (interface the screens drive: status, play/retry/stop, `Surface`), `FullscreenPlayer`,
+  `PlaybackStatusOverlay`
+- `shared/theme/Theme.kt` — graphite theme: `GatoNetTheme`, `GatoNetTheme.colors` (accent `#2176E0`), `GatoNetColors`;
+  `shared/components/Text.kt` — the `Text`/`Icon` facade (tv-material3 on Android, foundation on the desktop)
+- `ui/src/androidMain/res/` — the screen drawables (`brand_*`, generated) and the loading ring AVD (`loading_ring*`)
 
 `:app` files:
 - `GatoNetApp.kt` — Application; owns the `AppContainer`; Coil uses the shared OkHttp
 - `AppContainer.kt` — **manual DI** (app singletons): OkHttp, settings, repositories; wires `:core` to Android
   (`filesDir`, the `settings` preferences DataStore, `Xml::newPullParser`)
-- `MainActivity.kt` — Compose host; `volumeControlStream = STREAM_MUSIC`
-- `ui/MainScreen.kt` — host only: state (filters, focused channel, time cursor) + guide/Settings/fullscreen routing
-- `ui/MainViewModel.kt` — receives dependencies through the constructor (`MainViewModel.Factory`); UI state
-- `ui/guide/` — **main screen (concept F, no sidebar)**: `GuideScreen` (assembles everything), `GuideToolbar`
-  (search, Category, Favorites, icon-only Settings button, clock), `GuideList` (single list with a
-  2.5 h timeline per channel + the focused channel's panel as a fixed layer on the 3rd row),
-  `TimelineCanvas` (each timeline row drawn in a single node), `FloatingPreview` (PiP), `GuideNoticeBar` (EPG notice)
-- `ui/components/` — `Controls` (button, `TvTextField`, logo, badge, divider), `Brand` (cat/wordmark/signature/brand message),
-  `UiLocale` (device locale + `rememberDateFormat`) · `ui/categories/` (dialog picker) · `ui/settings/SourcesForm.kt`
-- `ui/player/` — `Playback.kt` (`ExoPlaybackEngine` + `Media3Errors` → `PlaybackEngine`; `PlayerController` = thin wrapper
-  over the shared `PlaybackSession`; `PlayerSurface`) + `FullscreenPlayer.kt`
-- `ui/theme/Theme.kt` — graphite theme, accent `#2176E0`; extra tokens in `GatoNetColors`
+- `MainActivity.kt` — Compose host: builds the `MainViewModel` (factory) and the player, provides the app version,
+  applies the in-app language; `volumeControlStream = STREAM_MUSIC`
+- `ui/player/Playback.kt` — `ExoPlaybackEngine` + `Media3Errors` → `PlaybackEngine`; `PlayerController` (the
+  `VideoPlayer` on Android: thin wrapper over the shared `PlaybackSession`) + `PlayerSurface` (Media3 `PlayerView`)
 `:core` packages:
 - `core/model/` — models + `ChannelQueries` (filters, favorites, categories, search — pure/testable)
 - `core/player/` — `PlaybackState.kt` (statuses, events, `RetryPolicy`, pure `PlaybackReducer`, `keepsCurrentStream`) and
@@ -80,7 +97,7 @@ Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`)
   `PlaylistRepository`/`EpgRepository` (validate-then-swap refresh → `RefreshResult`)
 - `core/datastore/SettingsRepository.kt` — DataStore: M3U URL, EPG URL, favorites (receives the `DataStore`)
 
-Rules: UI text **always** in `strings.xml` (every locale); new logic goes into `:core` (pure, testable, never `android.*`)
+Rules: UI text **always** in the `:ui` string resources (every locale); new logic goes into `:core` (pure, testable, never `android.*`)
 and not into composables; heavy parsing runs on `Dispatchers.Default`, I/O on `Dispatchers.IO`.
 
 ### Data flow
@@ -89,8 +106,11 @@ opens **instantly and offline**. In parallel, a refresh downloads M3U/XMLTV, par
 rewrites the cache (validate-then-swap: it only writes if the parse isn't empty).
 
 ## Internationalization
-- `res/values/strings.xml` = **English (default)**; `res/values-pt/strings.xml` = Portuguese (Brazilian
-  wording, also served to `pt-PT` and any other `pt` locale). Any other device language gets English.
+- UI strings are **Compose Resources** in `:ui`: `ui/src/commonMain/composeResources/values/strings.xml` = **English
+  (default)**; `values-pt/strings.xml` = Portuguese (Brazilian wording, also served to `pt-PT` and any other `pt`
+  locale). Any other device language gets English. Code reads them with `stringResource(Res.string.x)`
+  (`org.jetbrains.compose.resources`, `Res` in `app.gatonet.tv.ui.shared.resources`, public). The app's own
+  `res/values*/strings.xml` keep only `app_name` (launcher label, and `pt` in the generated locale config).
 - **Every new string goes into all locales in the same change.** `translatable="false"` only for
   non-text tokens (`url_placeholder`, `epg_empty_cell`, `app_name_short`); they live only in `values/`.
 - Dates/times use the device locale: `UiLocale` / `rememberDateFormat(pattern)` in `ui/components/UiLocale.kt`
@@ -98,13 +118,15 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - **In-app language** (Settings and the first-run screen): *System language* / *English* / *Português*. Needed because
   the GP520 runs Android 11 (no per-app language) with its system in English. Pure model `core/model/AppLanguage`;
   stored in SharedPreferences (`core/datastore/LanguagePreference` in `:app`, read synchronously) and applied in
-  `MainActivity.attachBaseContext` (wraps the context with the chosen locale); changing it calls `recreate()`
+  `MainActivity.attachBaseContext` (wraps the context with the chosen locale **and** sets `Locale.setDefault`, which Compose Resources follows —
+  without it the strings ignore the in-app choice); changing it calls `recreate()`
   (screen state is `rememberSaveable`, the ViewModel survives). *System language* = no override.
 - `androidResources.generateLocaleConfig = true` + `res/resources.properties` (`unqualifiedResLocale=en-US`)
   → the system's per-app language picker on Android 13+ (honored when the in-app choice is *System language*).
-  Adding a language = a new `values-<lang>/strings.xml` + an `AppLanguage` entry.
+  Adding a language = a new `composeResources/values-<lang>/strings.xml` + `res/values-<lang>/strings.xml` (app_name)
+  + an `AppLanguage` entry.
 - The brand name **GatoNet TV** is not translated. Microcopy keeps the tone (wry, short), not the literal words.
-- Tests: UI tests resolve strings with `str(R.string.x)` (never hard-coded copy), so they pass in any locale.
+- Tests: UI tests resolve strings with `str(Res.string.x)` (never hard-coded copy), so they pass in any locale.
   Test **data** (channel/programme names) may stay in Portuguese — it mirrors the real Brazilian playlist.
 - To check the Portuguese UI on the emulator: Settings → Language → *Português* (the emulator image has no root to change the system locale).
 
@@ -139,7 +161,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - **Loading = spinning cat**: while loading/buffering the video shows the brand cat inside a spinning accent ring
   (no text; "Loading…" is its content description), transparent between them; reconnecting shows the same
   spinner with "Reconnecting (n/3)…" under it. Errors keep the text box (nothing is loading). The ring is a native
-  AnimatedVectorDrawable (`drawable/loading_ring*.xml`, spins on the RenderThread, 60 fps). On the GP520 any animation over
+  AnimatedVectorDrawable (`ui/src/androidMain/res/drawable/loading_ring*.xml`, spins on the RenderThread, 60 fps). On the GP520 any animation over
   the video costs ~16 ms per frame whatever thread drives it, so it renders many more frames while loading; chosen anyway
   because hands-on zapping showed no perceptible lag and it looked the smoothest (numbers in the `gatonet-deploy-gp520` skill).
 - **Visible playback errors**: "Reconnecting (n/3)…" during retries; a server that
@@ -171,7 +193,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - **No Room (for now):** KSP isn't compatible with AGP 9.5's built-in Kotlin, and the classic Kotlin
   plugin breaks with the AGP 9 API. We use a **JSON file cache** (same benefit).
   Migrate to Room when the toolchain unblocks (KSP for AGP 9, or Kotlin 2.3+ with KSP).
-- **Two modules** (`:core` shared, `:app` Android) with package boundaries; a `feature` doesn't depend on another `feature`.
+- **Three modules** (`:core` shared logic, `:ui` shared Compose, `:app` Android) with package boundaries; a `feature` doesn't depend on another `feature`.
 - Never log full stream URLs/credentials.
 - **Release signing:** public APKs use our own key (`keystore.properties`, gitignored, + `GATONET_KEYSTORE_PASSWORD`
   from the macOS Keychain); without it the release falls back to the debug key. Details in the `gatonet-deploy-gp520` skill.
@@ -220,7 +242,7 @@ Display name **GatoNet TV** (`app_name`; `applicationId` `app.gatonet.tv`). Iden
 (guide `branding/BRAND_GUIDE.md`, board `branding/brand_board.html`) — skill **`gatonet-branding`**.
 Adaptive icon (`mipmap-anydpi-v26/ic_launcher*.xml` + `drawable/ic_launcher_foreground.xml`), API < 26 fallback
 (`mipmap/ic_launcher*.xml`), `drawable/app_banner.xml` and the screen drawables (`brand_cat`, `brand_cat_expressive`,
-`brand_wordmark`) are **generated** by `branding/build_brand.py`; sync them with
+`brand_wordmark`, in `ui/src/androidMain/res/drawable/`) are **generated** by `branding/build_brand.py`; sync them with
 `.claude/skills/gatonet-branding/scripts/sync_brand.sh` and never hand-edit those XMLs. Icon/window background =
 `@color/ic_launcher_background` (#0E0E10). On the GP520, Google TV shows the **round icon** (the banner only in
 launchers like Projectivy). Changed the name/icon → bump `versionCode` (the launcher caches the name per version).

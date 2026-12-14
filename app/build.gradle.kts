@@ -85,6 +85,7 @@ kotlin {
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":ui"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -94,7 +95,6 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.tv.material)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.okhttp)
     implementation(libs.coil.compose)

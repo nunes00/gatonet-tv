@@ -11,8 +11,11 @@ every UI decision must work with only ↑↓←→, OK and Back.
 ## Where things live
 
 `core/…` = module **`:core`** (`core/src/main/kotlin/app/gatonet/tv/`, plain Kotlin/JVM shared with the desktop app:
-**never import `android.*` there** — inject the platform piece instead, as `AppContainer` does). Everything else = `:app`
-(`app/src/main/java/app/gatonet/tv/`).
+**never import `android.*` there** — inject the platform piece instead, as `AppContainer` does). `ui/…` = module
+**`:ui`** (`ui/src/commonMain/kotlin/app/gatonet/tv/ui/`, Compose Multiplatform: every screen and the ViewModel; no
+`android.*` in `commonMain` — a platform piece goes behind an `expect` in `components/Platform.kt` with the Android
+`actual` in `androidMain`, or behind an interface like `VideoPlayer`). `:app` (`app/src/main/java/app/gatonet/tv/`) =
+the Android host: `MainActivity`, DI, ExoPlayer (`ui/player/Playback.kt`).
 
 | Layer | Package | Rule |
 |---|---|---|
@@ -21,8 +24,8 @@ every UI decision must work with only ↑↓←→, OK and Back.
 | Network | `core/network/` | Implements `TextFetcher` (interface) — repositories are tested with fakes |
 | Data | `core/data/` | `ChannelStore`/`EpgStore` (JSON, atomic write) + `PlaylistRepository`/`EpgRepository` |
 | Settings | `core/datastore/SettingsRepository.kt` | URLs + favorites (DataStore) |
-| DI | `AppContainer.kt` (singletons) → `MainViewModel.Factory` | Manual DI; Hilt/Room blocked by the toolchain (KSP × AGP 9.5) |
-| UI | `ui/<screen>/` (`guide`, `categories`, `settings`, `player`), `ui/components/` | `MainScreen.kt` only routes |
+| DI | `AppContainer.kt` (singletons) → the `MainViewModel` factory in `MainActivity` | Manual DI; Hilt/Room blocked by the toolchain (KSP × AGP 9.5) |
+| UI (`:ui`) | `ui/<screen>/` (`guide`, `categories`, `settings`, `player`), `ui/components/` | `MainScreen.kt` only routes; it gets the ViewModel and the `VideoPlayer` from the host |
 
 **Before putting logic in a composable, ask whether it can be tested.** Filters, grid math,
 retry decisions, zapping: all of that already lives in pure functions in `core/` or in the player reducer,
@@ -30,8 +33,13 @@ because that buys cheap unit tests. Composables only draw state and forward even
 
 ## Project rules (and why)
 
-- **Text only in `strings.xml`.** The default `res/values/strings.xml` is **English**; translations live in
-  `res/values-<locale>/` (today `values-pt/`). Every new string goes into **all** locales in the same change.
+- **Text only in the `:ui` string resources** (Compose Resources): the default
+  `ui/src/commonMain/composeResources/values/strings.xml` is **English**; translations live in
+  `composeResources/values-<locale>/` (today `values-pt/`). Every new string goes into **all** locales in the same change.
+  Read with `stringResource(Res.string.x)` from `org.jetbrains.compose.resources` (not `androidx.compose.ui.res`).
+- **No `androidx.tv.material3` in screens.** Colours: `GatoNetTheme.colors.primary` (not `MaterialTheme.colorScheme`);
+  text and icons: `Text`/`Icon` from `app.gatonet.tv.ui.shared.components` (tv-material3 on Android, foundation on
+  the desktop). Need another parameter? Add it to the `expect` and both `actual`s in `:ui`.
   The user can force the language in Settings (`AppLanguage` + `LanguagePreference`, applied in
   `MainActivity.attachBaseContext`): read strings from the activity/Compose context, never from the
   Application context (it doesn't get the override). Dates: `rememberDateFormat` / `UiLocale`.

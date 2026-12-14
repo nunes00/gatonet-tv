@@ -7,10 +7,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import app.gatonet.tv.R
 import app.gatonet.tv.core.model.ParsedChannel
 import app.gatonet.tv.ui.categories.CategoryPanel
-import app.gatonet.tv.ui.theme.GatoNetTheme
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.category_all
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -32,13 +33,13 @@ class CategoryPanelTest {
         // TV is driven by keys: in touch mode clickable rows are not focusable at all.
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         rule.setContent { GatoNetTheme { CategoryPanel(channels, selected = null, onPick = {}) } }
-        rule.onNodeWithText(str(R.string.category_all)).assertIsDisplayed()
+        rule.onNodeWithText(str(Res.string.category_all)).assertIsDisplayed()
         rule.onNodeWithText("Abertos").assertIsDisplayed()
         rule.onNodeWithText("Esportes").assertIsDisplayed()
         rule.onNodeWithText("Variedades").assertIsDisplayed()
         rule.onNodeWithText("3").assertIsDisplayed() // "Todos" counts every channel
         // The first row ("Todos") receives focus so the remote can act immediately.
-        rule.onNodeWithText(str(R.string.category_all)).assertIsFocused()
+        rule.onNodeWithText(str(Res.string.category_all)).assertIsFocused()
     }
 
     @Test
@@ -47,7 +48,7 @@ class CategoryPanelTest {
         rule.setContent { GatoNetTheme { CategoryPanel(channels, selected = null, onPick = { picked = it }) } }
         rule.onNodeWithText("Esportes").performClick()
         assertEquals("Esportes", picked)
-        rule.onNodeWithText(str(R.string.category_all)).performClick()
+        rule.onNodeWithText(str(Res.string.category_all)).performClick()
         assertEquals(null, picked)
     }
 }

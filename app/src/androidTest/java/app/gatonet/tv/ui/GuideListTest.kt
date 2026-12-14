@@ -11,11 +11,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
@@ -23,7 +23,6 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import app.gatonet.tv.R
 import app.gatonet.tv.core.epg.GuideTimeline
 import app.gatonet.tv.core.model.ChannelQueries
 import app.gatonet.tv.core.model.EpgIndex
@@ -34,7 +33,10 @@ import app.gatonet.tv.ui.guide.GUIDE_FOCUS_BAR_TAG
 import app.gatonet.tv.ui.guide.GUIDE_LIST_TAG
 import app.gatonet.tv.ui.guide.GUIDE_PANEL_TAG
 import app.gatonet.tv.ui.guide.GuideList
-import app.gatonet.tv.ui.theme.GatoNetTheme
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.guide_no_epg
+import app.gatonet.tv.ui.shared.resources.guide_no_epg_detail
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -117,7 +119,7 @@ class GuideListTest {
         show()
         rule.onNodeWithText("Canal Sem Guia").assertIsDisplayed()
         // The row draws an empty track; the notice stays in its semantics for screen readers.
-        rule.onNodeWithText(str(R.string.guide_no_epg)).assertIsDisplayed()
+        rule.onNodeWithText(str(Res.string.guide_no_epg)).assertIsDisplayed()
         rule.onNodeWithText("Notícias do dia").assertIsDisplayed() // focused row shows the live programme
     }
 
@@ -172,8 +174,8 @@ class GuideListTest {
         inPanel("Jornal Agora").assertCountEquals(1)
         press(Key.DirectionDown) // "Canal Sem Guia"
         inPanel("Canal Sem Guia").assertCountEquals(1) // no headline repeating the name
-        inPanel(str(R.string.guide_no_epg)).assertCountEquals(1) // the notice is said once
-        rule.onNodeWithText(str(R.string.guide_no_epg_detail)).assertIsDisplayed()
+        inPanel(str(Res.string.guide_no_epg)).assertCountEquals(1) // the notice is said once
+        rule.onNodeWithText(str(Res.string.guide_no_epg_detail)).assertIsDisplayed()
     }
 
     @Test

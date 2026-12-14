@@ -5,4 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.compose) apply false
     // Plain Kotlin/JVM for :core, the platform-free code shared by the Android app and the desktop app.
     alias(libs.plugins.kotlin.jvm) apply false
+    // :ui — screens shared by the Android TV app and the desktop app (Compose Multiplatform).
+    alias(libs.plugins.kotlin.multiplatform) apply false
+    alias(libs.plugins.android.kotlin.multiplatform.library) apply false
+    alias(libs.plugins.compose.multiplatform) apply false
 }

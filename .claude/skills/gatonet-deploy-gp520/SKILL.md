@@ -168,6 +168,27 @@ with a spinner because its cheap frames dilute them: compare absolute slow-frame
 Decision: D shipped because hands-on zapping on the GP520 showed no perceptible lag and D looked the smoothest.
 If users report sluggish zapping: C (30 fps) or a static cat (zero cost) are the fallbacks.
 
+### Shared :ui module, phases A+B (strings in Compose Resources, theme + Text/Icon facade, 2026-12-14)
+
+A/B against `main`, both release + speed-profile, interleaved rounds:
+
+| Measure | main | branch |
+|---|---|---|
+| Cold start, `am start -W` TotalTime (avg of 10) | 854 ms (799–972) | 872 ms (840–896) |
+| Guide 10 ▼, janky / total frames, p90 (2 rounds) | 133/843 20 ms · 151/843 21 ms | 137/841 20 ms · 113/938 17 ms |
+| APK | 2.6 MB | 2.7 MB |
+
+Within run-to-run noise; hands-on zapping judged the same as `main` by the user.
+
+Phase C (every screen moved into `:ui`), same method. First pair, `main` × C (2 rounds): cold-start medians 869 ×
+948 ms, guide janky frames 109/147 × 145/109 (p90 19–21 ms both). The +80 ms didn't hold up in a 3-way recheck
+(3 interleaved rounds, 15 launches each): `main` mean 980 / median 952, phase B 985 / 953, phase C 997 / 1000 ms
+(spread 846–1235 ms within a single version). So the cost is somewhere between ~15 ms (means) and ~50 ms (medians), below
+this setup's noise; the screens' code at startup is unchanged. The whole session ran ~100 ms slower than the earlier one
+(the device warms up): only compare runs interleaved in the same session. Note: on the GP520
+`framestats` keeps only the last 120 frames, mostly RenderThread-only ones (flag 2) from the animation over
+the video — use the summary (janky frames, percentiles) to compare, not per-key UI time.
+
 ## Physical checklist (record ✅/❌ + a note for each item)
 
 1. The app appears on the Google TV home screen with the **banner**/icon.

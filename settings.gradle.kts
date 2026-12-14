@@ -23,3 +23,4 @@ dependencyResolutionManagement {
 rootProject.name = "GatoNet"
 include(":app")
 include(":core")
+include(":ui")
