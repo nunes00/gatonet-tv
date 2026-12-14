@@ -52,7 +52,8 @@ desktop/vlc/prepare_vlc.sh macos-arm64 /Applications/VLC.app
 ```
 The other installers (MSI, Intel DMG, AppImage) come from the **Desktop release** workflow
 (`.github/workflows/release.yml`): every PR that touches the desktop keeps them as artifacts, a tag `v*`
-attaches them to the release.
+attaches them to the release with fixed names (`GatoNetTV-windows-x64.msi`, …), which the project page's
+Desktop section links to.
 
 The installers are **not signed**, so the first open warns:
 - **macOS:** "Apple could not verify…". Open it once from System Settings → Privacy & Security → *Open Anyway*

@@ -297,6 +297,8 @@ short microcopy: loading/reconnecting/empty states only say what's happening or 
   palette as the brand board; the guide is an HTML mockup with **fictional** channels — never real broadcasters'
   logos or video). `site/build.sh` assembles `build/site/` copying the logos/cat from `branding/` (never duplicate
   them in `site/`); `.github/workflows/pages.yml` publishes it on push to `main`. Repo/release links are derived
-  from the `<owner>.github.io/<repo>/` address; the download link expects a release asset named `GatoNetTV.apk`.
+  from the `<owner>.github.io/<repo>/` address; the download links expect release assets with fixed names: `GatoNetTV.apk` (uploaded by hand) and the desktop
+  installers the release workflow attaches (`GatoNetTV-windows-x64.msi`, `GatoNetTV-macos-apple-silicon.dmg`,
+  `GatoNetTV-macos-intel.dmg`, `GatoNetTV-linux-x86_64.AppImage`); the page highlights the visitor's OS.
 - Screenshots are working files: `emu.sh shot` writes to `build/screenshots/` (gitignored). Only the brand board's
   captures are versioned, in `branding/screenshots/` (`app_*.png` / `gp520_*.png`).

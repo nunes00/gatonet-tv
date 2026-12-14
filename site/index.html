@@ -121,6 +121,7 @@ kbd{font:500 13px/1 Roboto,Arial,sans-serif;min-width:62px;text-align:center;pad
 /* Steps */
 ol.steps{list-style:none;padding:0;margin:0;counter-reset:s;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 ol.steps li{counter-increment:s;background:var(--sf);border:1px solid var(--hl);border-radius:14px;padding:24px}
+ol.steps.plain li::before{content:none}
 ol.steps li::before{content:counter(s,decimal-leading-zero);color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.08em}
 ol.steps h3{margin:10px 0 6px;font-size:18px;font-weight:500}
 ol.steps p{margin:0;color:var(--mu);font-size:15px}
@@ -139,6 +140,17 @@ footer{margin-top:88px;border-top:1px solid var(--hl);padding:28px 0 40px;color:
 footer .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 footer img{width:32px;height:32px}
 footer .r{margin-left:auto}
+.dl{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);margin:0 0 22px}
+@media (max-width:980px){.dl{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.dl{grid-template-columns:1fr}}
+.dl a{position:relative;display:flex;gap:14px;align-items:center;background:var(--sf);border:1px solid var(--hl);border-radius:14px;padding:18px 20px;color:var(--tx)}
+.dl a:hover{text-decoration:none;border-color:var(--mu)}
+.dl a.mine{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.dl svg{width:30px;height:30px;flex:none;color:var(--blue)}
+.dl b{display:block;font-weight:500;font-size:17px}
+.dl small{color:var(--mu);font-size:13px}
+.dl .you{display:none;position:absolute;top:8px;right:12px;font-size:10px;color:var(--blue);font-weight:600;letter-spacing:.04em}
+.dl a.mine .you{display:block}
 </style>
 </head>
 <body>
@@ -150,6 +162,7 @@ footer .r{margin-left:auto}
       <a href="#features"><span lang="en">Features</span><span lang="pt">Recursos</span></a>
       <a href="#guide"><span lang="en">The guide</span><span lang="pt">O guia</span></a>
       <a href="#install"><span lang="en">Install</span><span lang="pt">Instalar</span></a>
+      <a href="#desktop"><span lang="en">Desktop</span><span lang="pt">Computador</span></a>
       <a href="#privacy"><span lang="en">Privacy</span><span lang="pt">Privacidade</span></a>
       <a class="js-repo" href="#">GitHub</a>
     </nav>
@@ -164,7 +177,7 @@ footer .r{margin-left:auto}
   <div class="wrap hero">
     <div class="mark"><img src="assets/logo-stacked.svg" alt="GatoNet TV" width="300" height="355"></div>
     <div>
-      <p class="eyebrow"><span lang="en">IPTV player for Android TV &amp; Google TV</span><span lang="pt">Player de IPTV para Android TV e Google TV</span></p>
+      <p class="eyebrow"><span lang="en">IPTV player for Android TV, Google TV and the desktop</span><span lang="pt">Player de IPTV para Android TV, Google TV e computador</span></p>
       <h1>
         <span lang="en">Your playlist. Your guide. <em>Your remote.</em></span>
         <span lang="pt">Sua lista. Seu guia. <em>Seu controle.</em></span>
@@ -182,10 +195,14 @@ footer .r{margin-left:auto}
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
           <span lang="en">Source code</span><span lang="pt">Código-fonte</span>
         </a>
+        <a class="btn" href="#desktop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          <span class="js-desktop-label" lang="en">For your computer</span><span class="js-desktop-label" lang="pt">Para o computador</span>
+        </a>
       </div>
       <p class="note">
-        <span lang="en">Android 6.0+ · made for the remote · English and Portuguese</span>
-        <span lang="pt">Android 6.0+ · feito para o controle remoto · inglês e português</span>
+        <span lang="en">Android 6.0+ · Windows, macOS and Linux · made for the remote · English and Portuguese</span>
+        <span lang="pt">Android 6.0+ · Windows, macOS e Linux · feito para o controle remoto · inglês e português</span>
       </p>
     </div>
   </div>
@@ -294,6 +311,54 @@ footer .r{margin-left:auto}
     </div>
   </section>
 
+  <section id="desktop">
+    <div class="wrap">
+      <h2><small><span lang="en">Desktop</span><span lang="pt">Computador</span></small>
+        <span lang="en">The same guide on Windows, macOS and Linux</span>
+        <span lang="pt">O mesmo guia no Windows, no macOS e no Linux</span>
+      </h2>
+      <p class="sub">
+        <span lang="en">The TV screens, now with a mouse: click a channel to select it, click it again (or double-click) to watch, right-click for a favourite, the wheel to change channel, Esc to go back. Video plays with libVLC, built in: nothing else to install.</span>
+        <span lang="pt">As telas da TV, agora com mouse: clique num canal para selecionar, clique de novo (ou dois cliques) para assistir, botão direito para favoritar, a rodinha para trocar de canal e Esc para voltar. O vídeo toca com o libVLC, que já vem junto: não precisa instalar mais nada.</span>
+      </p>
+      <div class="dl">
+        <a class="js-asset" data-os="windows" data-file="GatoNetTV-windows-x64.msi" href="#">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3V5.5Zm0 13 7.5 1.1v-7H3v5.9Zm8.5 1.2L21 21V12.6h-9.5v7.1Zm0-15.4v7.2H21V3l-9.5 1.3Z"/></svg>
+          <span><b>Windows</b><small><span lang="en">64-bit · .msi installer</span><span lang="pt">64 bits · instalador .msi</span></small></span><span class="you"><span lang="en">YOUR SYSTEM</span><span lang="pt">SEU SISTEMA</span></span>
+        </a>
+        <a class="js-asset" data-os="mac" data-file="GatoNetTV-macos-apple-silicon.dmg" href="#">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.8-2.3c.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.5-.9-2.5-3.6ZM14.1 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3Z"/></svg>
+          <span><b>macOS Apple Silicon</b><small><span lang="en">M1 and newer · .dmg</span><span lang="pt">M1 em diante · .dmg</span></small></span><span class="you"><span lang="en">YOUR SYSTEM</span><span lang="pt">SEU SISTEMA</span></span>
+        </a>
+        <a class="js-asset" data-os="mac-intel" data-file="GatoNetTV-macos-intel.dmg" href="#">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.8-2.3c.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.5-.9-2.5-3.6ZM14.1 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3Z"/></svg>
+          <span><b>macOS Intel</b><small><span lang="en">Intel Macs · .dmg</span><span lang="pt">Macs com Intel · .dmg</span></small></span><span class="you"><span lang="en">YOUR SYSTEM</span><span lang="pt">SEU SISTEMA</span></span>
+        </a>
+        <a class="js-asset" data-os="linux" data-file="GatoNetTV-linux-x86_64.AppImage" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-5-6-5M12 19h8"/></svg>
+          <span><b>Linux</b><small><span lang="en">x86-64 · AppImage</span><span lang="pt">x86-64 · AppImage</span></small></span><span class="you"><span lang="en">YOUR SYSTEM</span><span lang="pt">SEU SISTEMA</span></span>
+        </a>
+      </div>
+      <ol class="steps plain">
+        <li>
+          <h3>macOS</h3>
+          <p><span lang="en">Drag the app to Applications. The app isn't signed by Apple, so the first open is blocked: go to System Settings → Privacy &amp; Security and click <em>Open Anyway</em>.</span>
+             <span lang="pt">Arraste o app para Aplicativos. O app não é assinado pela Apple, então a primeira abertura é bloqueada: vá em Ajustes do Sistema → Privacidade e Segurança e clique em <em>Abrir Mesmo Assim</em>.</span></p>
+        </li>
+        <li>
+          <h3>Windows</h3>
+          <p><span lang="en">Run the .msi (no administrator needed). If SmartScreen says it protected your PC, click <em>More info</em> → <em>Run anyway</em>: the installer isn't signed.</span>
+             <span lang="pt">Execute o .msi (não precisa de administrador). Se o SmartScreen disser que protegeu o computador, clique em <em>Mais informações</em> → <em>Executar assim mesmo</em>: o instalador não é assinado.</span></p>
+        </li>
+        <li>
+          <h3>Linux</h3>
+          <p><span lang="en">Make it executable and run it: <code>chmod +x GatoNetTV-linux-x86_64.AppImage</code>. Ubuntu 22.04 or newer, or any distribution of the same age.</span>
+             <span lang="pt">Torne executável e abra: <code>chmod +x GatoNetTV-linux-x86_64.AppImage</code>. Ubuntu 22.04 ou mais novo, ou outra distribuição da mesma época.</span></p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
   <section id="privacy">
     <div class="wrap">
       <h2><small><span lang="en">Privacy</span><span lang="pt">Privacidade</span></small>
@@ -353,6 +418,17 @@ footer .r{margin-left:auto}
   document.querySelectorAll('.js-license').forEach(function (a) { if (base) a.href = base + '/blob/main/LICENSE'; });
   document.querySelectorAll('.js-releases').forEach(function (a) { if (base) a.href = base + '/releases/latest'; });
   document.querySelectorAll('.js-download').forEach(function (a) { if (base) a.href = base + '/releases/latest/download/GatoNetTV.apk'; });
+  // Desktop installers: fixed names in every release (see .github/workflows/release.yml).
+  document.querySelectorAll('.js-asset').forEach(function (a) { a.href = base ? base + '/releases/latest/download/' + a.dataset.file : '#desktop'; });
+
+  // Point out the visitor's system. Browsers don't tell an Intel Mac from Apple Silicon reliably, so
+  // a Mac highlights Apple Silicon (every Mac sold since 2020); both stay one click away.
+  var ua = navigator.userAgent, os = /Android|iPhone|iPad/.test(ua) ? null : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : /Linux|X11/.test(ua) ? 'linux' : null;
+  var names = { windows: 'Windows', mac: 'Mac', linux: 'Linux' };
+  if (os) {
+    document.querySelectorAll('.js-asset[data-os="' + os + '"]').forEach(function (a) { a.classList.add('mine'); });
+    document.querySelectorAll('.js-desktop-label').forEach(function (l) { l.textContent = (l.lang === 'pt' ? 'Para ' : 'For ') + names[os]; });
+  }
 
   // Guide mockup (fictional channels). Window 20:30–23:00, now = 21:02, like the app's 2.5 h timeline.
   var W0 = 20 * 60 + 30, SPAN = 150, NOW = 21 * 60 + 2;
