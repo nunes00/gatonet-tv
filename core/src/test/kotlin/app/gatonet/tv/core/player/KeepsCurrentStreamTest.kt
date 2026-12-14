@@ -1,4 +1,4 @@
-package app.gatonet.tv.ui.player
+package app.gatonet.tv.core.player
 
 import app.gatonet.tv.core.model.ParsedChannel
 import org.junit.Assert.assertFalse

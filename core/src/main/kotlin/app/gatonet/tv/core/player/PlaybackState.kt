@@ -1,6 +1,5 @@
-package app.gatonet.tv.ui.player
+package app.gatonet.tv.core.player
 
-import androidx.media3.common.PlaybackException
 import app.gatonet.tv.core.model.ParsedChannel
 
 /** Why playback gave up; the UI maps it to a localized message. */
@@ -47,7 +46,7 @@ val PlaybackStatus.keepsScreenOn: Boolean
         else -> true
     }
 
-/** Inputs to the state machine: user intents and (already mapped) ExoPlayer callbacks. */
+/** Inputs to the state machine: user intents and engine callbacks, already mapped by the [PlaybackEngine]. */
 sealed interface PlaybackEvent {
     data object Play : PlaybackEvent
     data object Stop : PlaybackEvent
@@ -57,12 +56,16 @@ sealed interface PlaybackEvent {
     /** A live stream should never end; an end is treated as a dropped connection. */
     data object Ended : PlaybackEvent
 
-    data class Error(val errorCode: Int) : PlaybackEvent
+    /**
+     * The engine reported a failure, already classified ([PlaybackEngine] maps its own error codes).
+     * [immediateRetry]: reconnect without the backoff delay (e.g. the player fell behind the live window).
+     */
+    data class Error(val reason: FailureReason, val immediateRetry: Boolean = false) : PlaybackEvent
 
     /**
-     * No progress for [RetryPolicy.stallTimeoutMs] while loading/buffering. ExoPlayer can sit in
-     * BUFFERING forever without an error (seen on the GP520 at a live ad break: data keeps arriving
-     * but nothing renders), so the controller's watchdog reports it and we reconnect at the live edge.
+     * No progress for [RetryPolicy.stallTimeoutMs] while loading/buffering. An engine can sit in
+     * BUFFERING forever without an error (ExoPlayer on the GP520 at a live ad break: data keeps arriving
+     * but nothing renders), so [PlaybackSession]'s watchdog reports it and we reconnect at the live edge.
      */
     data object Stalled : PlaybackEvent
 
@@ -100,8 +103,8 @@ data class RetryPolicy(
 }
 
 /**
- * Pure playback state machine (no Android/ExoPlayer instances), so every transition is
- * unit-tested. The controller feeds it events and performs the side effects it implies
+ * Pure playback state machine (no engine, no timers), so every transition is unit-tested.
+ * [PlaybackSession] feeds it events and performs the side effects it implies
  * (scheduling a retry when the status becomes [PlaybackStatus.Retrying]).
  */
 class PlaybackReducer(val policy: RetryPolicy = RetryPolicy()) {
@@ -124,11 +127,7 @@ class PlaybackReducer(val policy: RetryPolicy = RetryPolicy()) {
 
         is PlaybackEvent.Error -> when (state.status) {
             PlaybackStatus.Idle -> state
-            else -> failure(
-                state,
-                classify(event.errorCode),
-                immediate = event.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW,
-            )
+            else -> failure(state, event.reason, immediate = event.immediateRetry)
         }
 
         PlaybackEvent.Stalled -> when {
@@ -155,22 +154,5 @@ class PlaybackReducer(val policy: RetryPolicy = RetryPolicy()) {
         val attempt = state.attempts + 1
         val delay = if (immediate) 0L else policy.delayFor(attempt)
         return PlaybackState(PlaybackStatus.Retrying(attempt, policy.maxAttempts, delay), attempts = attempt)
-    }
-
-    companion object {
-        /** Groups Media3 error codes (see [PlaybackException]) by what the user can do about them. */
-        fun classify(errorCode: Int): FailureReason = when (errorCode) {
-            PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW,
-            PlaybackException.ERROR_CODE_TIMEOUT,
-            -> FailureReason.NETWORK
-            PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
-            PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND,
-            PlaybackException.ERROR_CODE_IO_NO_PERMISSION,
-            -> FailureReason.UNAVAILABLE
-            in 2000..2999 -> FailureReason.NETWORK // ERROR_CODE_IO_*
-            in 3000..3999 -> FailureReason.SOURCE // ERROR_CODE_PARSING_*
-            in 4000..4999 -> FailureReason.UNSUPPORTED // ERROR_CODE_DECODER_* / DECODING_*
-            else -> FailureReason.UNKNOWN
-        }
     }
 }

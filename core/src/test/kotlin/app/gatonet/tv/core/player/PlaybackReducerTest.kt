@@ -1,6 +1,5 @@
-package app.gatonet.tv.ui.player
+package app.gatonet.tv.core.player
 
-import androidx.media3.common.PlaybackException
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -12,8 +11,8 @@ class PlaybackReducerTest {
     private fun run(vararg events: PlaybackEvent, from: PlaybackState = PlaybackState()): PlaybackState =
         events.fold(from) { s, e -> reducer.reduce(s, e) }
 
-    private val ioError = PlaybackEvent.Error(PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED)
-    private val codecError = PlaybackEvent.Error(PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED)
+    private val ioError = PlaybackEvent.Error(FailureReason.NETWORK)
+    private val codecError = PlaybackEvent.Error(FailureReason.UNSUPPORTED)
 
     @Test
     fun validStreamGoesLoadingThenPlaying() {
@@ -74,8 +73,8 @@ class PlaybackReducerTest {
     }
 
     @Test
-    fun behindLiveWindowReconnectsWithoutDelay() {
-        val s = run(PlaybackEvent.Play, PlaybackEvent.Ready, PlaybackEvent.Error(PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW))
+    fun immediateRetryErrorReconnectsWithoutDelay() {
+        val s = run(PlaybackEvent.Play, PlaybackEvent.Ready, PlaybackEvent.Error(FailureReason.NETWORK, immediateRetry = true))
         assertEquals(PlaybackStatus.Retrying(1, 3, 0), s.status)
     }
 
@@ -106,17 +105,6 @@ class PlaybackReducerTest {
     }
 
     @Test
-    fun classifiesMedia3ErrorCodes() {
-        assertEquals(FailureReason.UNAVAILABLE, PlaybackReducer.classify(PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS))
-        assertEquals(FailureReason.NETWORK, PlaybackReducer.classify(PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED))
-        assertEquals(FailureReason.NETWORK, PlaybackReducer.classify(PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT))
-        assertEquals(FailureReason.NETWORK, PlaybackReducer.classify(PlaybackException.ERROR_CODE_TIMEOUT))
-        assertEquals(FailureReason.SOURCE, PlaybackReducer.classify(PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED))
-        assertEquals(FailureReason.UNSUPPORTED, PlaybackReducer.classify(PlaybackException.ERROR_CODE_DECODER_INIT_FAILED))
-        assertEquals(FailureReason.UNKNOWN, PlaybackReducer.classify(PlaybackException.ERROR_CODE_UNSPECIFIED))
-    }
-
-    @Test
     fun retryPolicyDelays() {
         assertEquals(listOf(1_000L, 2_000L, 4_000L), (1..3).map { policy.delayFor(it) })
     }
@@ -130,7 +118,7 @@ class PlaybackReducerTest {
 
     @Test
     fun serverRefusingTheStreamFailsAtOnceWithItsOwnReason() {
-        val http404 = PlaybackEvent.Error(PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS)
+        val http404 = PlaybackEvent.Error(FailureReason.UNAVAILABLE)
         assertEquals(PlaybackStatus.Failed(FailureReason.UNAVAILABLE), run(PlaybackEvent.Play, http404).status)
         // The user can still ask again (the server may come back).
         assertEquals(PlaybackStatus.Loading, run(PlaybackEvent.Play, http404, PlaybackEvent.Retry).status)

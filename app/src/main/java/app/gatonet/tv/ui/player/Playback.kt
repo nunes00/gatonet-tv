@@ -19,46 +19,58 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.ui.PlayerView
 import app.gatonet.tv.core.model.ParsedChannel
+import app.gatonet.tv.core.player.FailureReason
+import app.gatonet.tv.core.player.PlaybackEngine
+import app.gatonet.tv.core.player.PlaybackEvent
+import app.gatonet.tv.core.player.PlaybackSession
+import app.gatonet.tv.core.player.PlaybackStatus
+import app.gatonet.tv.core.player.keepsCurrentStream
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 
-/**
- * Wrapper over ExoPlayer: applies per-channel HTTP headers, exposes a [status] for the UI and
- * reconnects automatically with backoff (decisions live in the pure [PlaybackReducer]).
- * Must be used from the main thread.
- */
+/** Groups Media3 error codes (see [PlaybackException]) by what the user can do about them. */
+internal object Media3Errors {
+    fun classify(errorCode: Int): FailureReason = when (errorCode) {
+        PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW,
+        PlaybackException.ERROR_CODE_TIMEOUT,
+        -> FailureReason.NETWORK
+        PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
+        PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND,
+        PlaybackException.ERROR_CODE_IO_NO_PERMISSION,
+        -> FailureReason.UNAVAILABLE
+        in 2000..2999 -> FailureReason.NETWORK // ERROR_CODE_IO_*
+        in 3000..3999 -> FailureReason.SOURCE // ERROR_CODE_PARSING_*
+        in 4000..4999 -> FailureReason.UNSUPPORTED // ERROR_CODE_DECODER_* / DECODING_*
+        else -> FailureReason.UNKNOWN
+    }
+
+    /** Fell behind a live window: rejoin the live edge at once instead of waiting for the backoff. */
+    fun toEvent(errorCode: Int): PlaybackEvent.Error = PlaybackEvent.Error(
+        reason = classify(errorCode),
+        immediateRetry = errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW,
+    )
+}
+
+/** [PlaybackEngine] on ExoPlayer: maps its callbacks to [PlaybackEvent]s. Main thread only. */
 @OptIn(UnstableApi::class)
-class PlayerController(
+internal class ExoPlaybackEngine(
     val player: ExoPlayer,
     private val httpFactory: DefaultHttpDataSource.Factory,
-    private val scope: CoroutineScope,
-    private val reducer: PlaybackReducer = PlaybackReducer(),
-) {
-    private var state = PlaybackState()
-    private val _status = MutableStateFlow<PlaybackStatus>(PlaybackStatus.Idle)
-    val status: StateFlow<PlaybackStatus> = _status.asStateFlow()
-
-    private var current: ParsedChannel? = null
-    private var retryJob: Job? = null
-    private var stallJob: Job? = null
+) : PlaybackEngine {
+    override var onEvent: (PlaybackEvent) -> Unit = {}
 
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
             when (playbackState) {
-                Player.STATE_BUFFERING -> dispatch(PlaybackEvent.Buffering)
-                Player.STATE_READY -> dispatch(PlaybackEvent.Ready)
-                Player.STATE_ENDED -> dispatch(PlaybackEvent.Ended)
+                Player.STATE_BUFFERING -> onEvent(PlaybackEvent.Buffering)
+                Player.STATE_READY -> onEvent(PlaybackEvent.Ready)
+                Player.STATE_ENDED -> onEvent(PlaybackEvent.Ended)
                 Player.STATE_IDLE -> Unit // follows stop() or an error, both handled elsewhere
             }
         }
 
         override fun onPlayerError(error: PlaybackException) {
-            dispatch(PlaybackEvent.Error(error.errorCode))
+            onEvent(Media3Errors.toEvent(error.errorCode))
         }
     }
 
@@ -66,77 +78,43 @@ class PlayerController(
         player.addListener(listener)
     }
 
-    /** Tunes to [channel]; a no-op when it is already playing or loading (see [keepsCurrentStream]). */
-    fun play(channel: ParsedChannel) {
-        if (keepsCurrentStream(current, channel, state.status)) return
-        current = channel
-        dispatch(PlaybackEvent.Play)
-        start(channel)
-    }
-
-    /** Manual retry ("Tentar novamente"): restarts the current channel with a fresh retry budget. */
-    fun retry() {
-        val channel = current ?: return
-        dispatch(PlaybackEvent.Retry)
-        start(channel)
-    }
-
-    fun stop() {
-        current = null
-        dispatch(PlaybackEvent.Stop)
-        player.stop()
-        player.clearMediaItems()
-    }
-
-    fun release() {
-        retryJob?.cancel()
-        stallJob?.cancel()
-        player.removeListener(listener)
-        player.release()
-    }
-
-    private fun start(channel: ParsedChannel) {
-        // Always replace (clear-and-set): a channel without headers must not inherit the
-        // User-Agent/Referer of the previously played one.
-        httpFactory.setDefaultRequestProperties(channel.headers)
+    override fun load(channel: ParsedChannel) {
+        httpFactory.setDefaultRequestProperties(channel.headers) // clear-and-set, even when empty
         player.setMediaItem(MediaItem.fromUri(channel.streamUrl))
         player.prepare()
         player.playWhenReady = true
     }
 
-    private fun dispatch(event: PlaybackEvent) {
-        retryJob?.cancel()
-        val previous = state.status
-        state = reducer.reduce(state, event)
-        _status.value = state.status
-        val status = state.status
-        val channel = current
-        // Watchdog: (re)armed when we start waiting for video, so repeated BUFFERING callbacks
-        // do not keep pushing the deadline away; any other status disarms it.
-        if (status != previous || event == PlaybackEvent.Play || event == PlaybackEvent.Retry) {
-            stallJob?.cancel()
-            stallJob = if (status.isWaitingForVideo && channel != null) {
-                scope.launch {
-                    delay(reducer.policy.stallTimeoutMs)
-                    stallJob = null
-                    if (current === channel) dispatch(PlaybackEvent.Stalled)
-                }
-            } else null
-        }
-        if (status is PlaybackStatus.Retrying && channel != null) {
-            retryJob = scope.launch {
-                delay(status.delayMs)
-                retryJob = null // this job is finishing; dispatch must not cancel it
-                if (current === channel) {
-                    dispatch(PlaybackEvent.Retry)
-                    start(channel)
-                }
-            }
-        }
-        if (event == PlaybackEvent.Stalled && status is PlaybackStatus.Retrying && channel != null) {
-            player.stop() // drop the hung pipeline now; the retry re-prepares at the live edge
-        }
+    override fun stop() {
+        player.stop()
+        player.clearMediaItems()
     }
+
+    override fun release() {
+        player.removeListener(listener)
+        player.release()
+    }
+}
+
+/**
+ * The app's player: the shared [PlaybackSession] (status, retries, stall watchdog) on an
+ * ExoPlayer engine. [player] is exposed only for [PlayerSurface]. Main thread only.
+ */
+class PlayerController internal constructor(private val engine: ExoPlaybackEngine, scope: CoroutineScope) {
+    private val session = PlaybackSession(engine, scope)
+
+    val player: ExoPlayer get() = engine.player
+    val status: StateFlow<PlaybackStatus> = session.status
+
+    /** Tunes to [channel]; a no-op when it is already playing or loading (see [keepsCurrentStream]). */
+    fun play(channel: ParsedChannel) = session.play(channel)
+
+    /** Manual retry ("Try again"): restarts the current channel with a fresh retry budget. */
+    fun retry() = session.retry()
+
+    fun stop() = session.stop()
+
+    fun release() = session.release()
 }
 
 @OptIn(UnstableApi::class)
@@ -158,7 +136,7 @@ fun rememberPlayerController(): PlayerController {
             .setMediaSourceFactory(mediaSources)
             .setAudioAttributes(AudioAttributes.DEFAULT, /* handleAudioFocus = */ true)
             .build()
-        PlayerController(player, httpFactory, scope)
+        PlayerController(ExoPlaybackEngine(player, httpFactory), scope)
     }
     DisposableEffect(controller) {
         onDispose { controller.release() }

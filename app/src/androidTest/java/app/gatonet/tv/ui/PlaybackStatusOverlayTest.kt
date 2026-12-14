@@ -10,9 +10,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.gatonet.tv.R
-import app.gatonet.tv.ui.player.FailureReason
+import app.gatonet.tv.core.player.FailureReason
 import app.gatonet.tv.ui.player.PLAYBACK_SPINNER_TAG
-import app.gatonet.tv.ui.player.PlaybackStatus
+import app.gatonet.tv.core.player.PlaybackStatus
 import app.gatonet.tv.ui.player.PlaybackStatusOverlay
 import app.gatonet.tv.ui.theme.GatoNetTheme
 import org.junit.Rule

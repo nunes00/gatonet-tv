@@ -34,7 +34,7 @@ import app.gatonet.tv.ui.guide.FloatingPreview
 import app.gatonet.tv.ui.guide.GuideFilters
 import app.gatonet.tv.ui.guide.GuideScreen
 import app.gatonet.tv.ui.player.FullscreenPlayer
-import app.gatonet.tv.ui.player.keepsScreenOn
+import app.gatonet.tv.core.player.keepsScreenOn
 import app.gatonet.tv.ui.player.rememberPlayerController
 import app.gatonet.tv.ui.settings.SourcesForm
 import app.gatonet.tv.core.epg.GuideNotice
