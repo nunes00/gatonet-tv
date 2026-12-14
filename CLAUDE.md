@@ -28,6 +28,8 @@ export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 ./gradlew :app:assembleDebug            # APK: app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:assembleRelease          # for the GP520 (~2× smoother); R8 minify + resource shrinking (~2.7 MB vs 11 MB unshrunk); release key if keystore.properties exists, else debug key
 ./gradlew :core:test :app:testDebugUnitTest   # unit tests (JVM): shared core + app
+./gradlew :desktop:run                         # desktop app (needs VLC 3 installed: /Applications/VLC.app on macOS)
+./gradlew :ui:desktopTest :desktop:test        # desktop tests (JVM, headless: mouse input, guide geometry, VLC errors, data dirs)
 
 # Emulator (AVDs already created: tv_gtv_api36, tv_gtv_api34)
 emulator -avd tv_gtv_api36 -no-window -gpu swiftshader_indirect -no-snapshot   # headless, for adb
@@ -45,7 +47,7 @@ On macOS 26 + emulator 37.2.13 the **emulator window receives no clicks/keys**
 - a real device (**GP520**) via ADB sideload.
 Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`).
 
-## Architecture (three modules, package boundaries)
+## Architecture (four modules, package boundaries)
 - **`:core`** (`core/src/main/kotlin/app/gatonet/tv/core/`) — plain **Kotlin/JVM** library, no `android.*`: the code
   shared with the planned desktop app (every target is a JVM, so no KMP needed; becomes KMP only if iOS comes).
   Platform pieces are injected: the XML pull parser, the settings `DataStore`, the cache `File`s. `org.json` and
@@ -53,11 +55,20 @@ Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`)
 - **`:ui`** (`ui/src/`) — **Compose Multiplatform** library (Android + desktop JVM) with **every screen**, the
   ViewModel, the theme and the UI strings. `commonMain` is the shared code; `androidMain` implements the platform
   pieces with exactly what the TV used before (tv-material3, `BackHandler`, AVD ring, Android vector drawables), so
-  the TV look and performance stay as they are; `desktopMain` has its own (the desktop app fills them in, step 4).
+  the TV look and performance stay as they are; `desktopMain` has its own (Compose `Canvas` ring, `DesktopBack`, mouse input, Compose Resources drawables).
   Screens never import `androidx.tv.material3` (the app doesn't even depend on it). Compose Multiplatform 1.9.3 on
   Android is plain androidx.compose (the app resolves 1.10.3; lifecycle, icons and Coil resolve to the same androidx
   artifacts as before).
 - **`:app`** (`app/src/main/java/app/gatonet/tv/`) — Android TV host: player (ExoPlayer), DI, `LanguagePreference`.
+- **`:desktop`** (`desktop/src/main/kotlin/app/gatonet/tv/desktop/`) — Compose Desktop host (Windows, Linux, macOS):
+  the same TV screens + mouse. `Main.kt` (window 1280×720, Escape/mouse back button = Back via `DesktopBack`, F11
+  fullscreen), `DesktopContainer` (manual DI like `AppContainer`, data in `DataDirs`: `~/Library/Application Support/GatoNet TV`,
+  `%APPDATA%\GatoNet TV`, `$XDG_DATA_HOME/gatonet-tv`), `LanguageFile` (in-app language), `DesktopScreenAwake`
+  (`caffeinate` / `SetThreadExecutionState` / `xdg-screensaver`), `player/VlcPlaybackEngine` (vlcj 4 + libVLC 3:
+  callback surface → Skia bitmap in a Compose `Canvas`; the error reason comes from libVLC's error log via the pure
+  `VlcErrors`: HTTP 4xx → `UNAVAILABLE`, unreadable segments → `UNSUPPORTED`) and `player/DesktopPlayer` (the
+  `VideoPlayer` on the desktop, over the shared `PlaybackSession`). libVLC is found on the system for now (embedding
+  it in the installers is step 5).
 
 `:ui` files (`ui/src/commonMain/kotlin/app/gatonet/tv/ui/`, packages unchanged from when they lived in `:app`):
 - `MainScreen.kt` — host only: state (filters, focused channel, time cursor) + guide/Settings/fullscreen routing;
@@ -69,7 +80,8 @@ Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`)
   `TimelineCanvas` (each timeline row drawn in a single node), `FloatingPreview` (PiP), `GuideNoticeBar` (EPG notice)
 - `components/` — `Controls` (button, `TvTextField`, logo, badge, divider), `Brand` (cat/wordmark/signature/brand message),
   `UiLocale` (UI locale + `rememberDateFormat`), `Platform.kt` (**expect/actual**: `PlatformBackHandler`, `KeepScreenOn`,
-  UI locale, `brandPainter`, `LoadingRing`; `LocalAppVersion` provided by the host) · `categories/` (dialog picker) ·
+  UI locale, `brandPainter`, `LoadingRing`, `Modifier.mouseInput` — a no-op on Android, so the TV pays nothing;
+  `LocalAppVersion` provided by the host) · `categories/` (dialog picker) ·
   `settings/SourcesForm.kt`
 - `player/` — `VideoPlayer` (interface the screens drive: status, play/retry/stop, `Surface`), `FullscreenPlayer`,
   `PlaybackStatusOverlay`
@@ -111,6 +123,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
   locale). Any other device language gets English. Code reads them with `stringResource(Res.string.x)`
   (`org.jetbrains.compose.resources`, `Res` in `app.gatonet.tv.ui.shared.resources`, public). The app's own
   `res/values*/strings.xml` keep only `app_name` (launcher label, and `pt` in the generated locale config).
+- Write apostrophes plainly (`Couldn't`): Compose Resources don't unescape `\'`, it would show on screen.
 - **Every new string goes into all locales in the same change.** `translatable="false"` only for
   non-text tokens (`url_placeholder`, `epg_empty_cell`, `app_name_short`); they live only in `values/`.
 - Dates/times use the device locale: `UiLocale` / `rememberDateFormat(pattern)` in `ui/components/UiLocale.kt`
@@ -205,6 +218,10 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
   zapping/guide in `ChannelQueriesTest` and `GuideTimelineTest`, `AppLanguageTest`, `GuideNoticeTest`, `KeepsCurrentStreamTest`, `Media3ErrorsTest`: **116 in total** — 114 in `:core`
   (`core/src/test/kotlin`, run with `:core:test`) and 2 in `:app` (`Media3ErrorsTest`, `:app:testDebugUnitTest`).
   `org.json` and `kxml2` are `testImplementation` of `:core`.
+- Desktop (JVM, headless, 17): `:ui:desktopTest` (`MouseInputTest` with real pointer events, `GuideRowAtTest`) and
+  `:desktop:test` (`DataDirsTest`, `VlcErrorsTest`).
+- **CI** (`.github/workflows/ci.yml`, push to `main` and PRs): Android unit tests + debug APK on Linux; desktop tests +
+  jar on Linux x64, Windows x64, macOS arm64 and macOS Intel.
 - Instrumented (Compose UI, 20 — includes `GuideListTest`, `BrandTest`, `LanguagePickerTest` and `GuideNoticeBarTest`): `./gradlew :app:connectedDebugAndroidTest` with the emulator up.
   ⚠️ Uninstalls the app at the end → **wipes the cache and favorites** on the emulator — and on **any** connected device:
   run `adb disconnect <TV_IP>:5555` first if the GP520 is on ADB. Focus tests need
@@ -220,11 +237,14 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - Recording, reminders, catch-up, multiview, parental control: not implemented.
 - **Real GP520 validated on 2026-11-21** (network ADB, hardware decoding, audio, 30 min
   stable ~150 MB); only the **offline test with Wi-Fi off** is pending. See `.claude/skills/gatonet-smoke-emulator/SMOKE_TESTS.md`.
-- Multi-platform (Android phone, other projectors, macOS/iOS) was evaluated but not started; the pure `core/`
-  is the piece meant to be shared (now extracted as the `:core` module, 2026-12-14). Planned desktop path
-  (Windows/Linux/macOS x64+arm64): Compose Desktop + **vlcj** (libVLC). **Desktop spike (2026-12-14)**: vlcj's callback
-  video surface drawn in a Compose `Canvas`, Compose overlays on top; 1080p30 with no dropped frames, ~45% of one core,
-  stable memory (Apple Silicon only). Code and numbers on the branch `spike/desktop-player` (not merged on purpose).
+- **Desktop app (`:desktop`, 2026-12-14)**: runs on the M1 with the TV screens, real EPG, logos, libVLC playback
+  (preview + fullscreen, zapping, Back keeps the stream), screen kept awake during video, typed playback errors.
+  Mouse: click a row = select it, click the selected row = watch (so a double click watches), right click = favorite,
+  wheel = ▲/▼; in fullscreen click = OK, double click = Back, wheel = zap; the mouse's back button = Back.
+  Not yet: installers with libVLC embedded (step 5; formats still to decide), Windows/Linux/Intel only
+  checked by CI (build + tests, no manual run), phone UI (optional step 6). Spike numbers (vlcj callback surface,
+  1080p30 without drops, ~45% of one core on Apple Silicon) on the branch `spike/desktop-player` (not merged on purpose).
+- Android phone, other projectors, iOS: not started.
 
 ## Project skills (`.claude/skills/`)
 - `gatonet-code` — architecture, rules and pitfalls (focus/D-pad, threads, validate-then-swap, i18n)

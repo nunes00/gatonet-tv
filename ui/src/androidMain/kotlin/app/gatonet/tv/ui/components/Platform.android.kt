@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
@@ -61,3 +62,11 @@ internal actual fun LoadingRing(compact: Boolean, modifier: Modifier) {
         modifier = modifier,
     )
 }
+
+// The TV has no pointer: no modifier node at all, so the guide costs exactly what it did.
+actual fun Modifier.mouseInput(
+    onClick: (Offset) -> Unit,
+    onSecondaryClick: (Offset) -> Unit,
+    onDoubleClick: ((Offset) -> Unit)?,
+    onWheel: (Int) -> Unit,
+): Modifier = this

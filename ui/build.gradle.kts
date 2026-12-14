@@ -45,6 +45,16 @@ kotlin {
             implementation(libs.androidx.tv.material)
             implementation(libs.androidx.activity.compose) // BackHandler
         }
+        // Desktop UI tests (mouse input) run headless on the JVM, no device needed.
+        val desktopTest by getting {
+            dependencies {
+                implementation(kotlin("test"))
+                implementation(libs.junit)
+                @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
+                implementation(compose.uiTest)
+                implementation(compose.desktop.currentOs)
+            }
+        }
     }
 }
 

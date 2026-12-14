@@ -16,4 +16,10 @@ ui_res=ui/src/androidMain/res
   mkdir -p "$dst/$(dirname "$f")"
   if ! cmp -s "$src/$f" "$dst/$f"; then cp "$src/$f" "$dst/$f"; echo "updated: $dst/${f#./}"; fi
 done
+# The desktop draws the same screen vectors as Compose resources.
+desk=ui/src/desktopMain/composeResources/drawable
+mkdir -p "$desk"
+for f in "$src"/drawable/brand_*.xml; do
+  if ! cmp -s "$f" "$desk/$(basename "$f")"; then cp "$f" "$desk/"; echo "updated: $desk/$(basename "$f")"; fi
+done
 echo "ok — if the name or icon changed, bump versionCode in app/build.gradle.kts"

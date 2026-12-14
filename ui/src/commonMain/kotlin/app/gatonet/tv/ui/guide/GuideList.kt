@@ -42,6 +42,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -51,6 +52,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextMeasurer
@@ -70,6 +72,7 @@ import app.gatonet.tv.core.model.favoriteKey
 import app.gatonet.tv.ui.components.ChannelLogo
 import app.gatonet.tv.ui.components.UiLocale
 import app.gatonet.tv.ui.components.formatChannelNumber
+import app.gatonet.tv.ui.components.mouseInput
 import app.gatonet.tv.ui.components.rememberDateFormat
 import app.gatonet.tv.ui.shared.components.Icon
 import app.gatonet.tv.ui.shared.components.Text
@@ -104,6 +107,23 @@ const val GUIDE_ANCHOR_ROW = 2
 
 private val BlockShape = RoundedCornerShape(3.dp)
 private fun anchoredFirstItem(index: Int): Int = (index - GUIDE_ANCHOR_ROW).coerceAtLeast(0)
+
+/**
+ * The channel under a point of the list (mouse, desktop), from the layout's fixed geometry: rows
+ * of [RowHeight] from [anchoredFirstItem], the focused one [PanelHeight] tall. Null below the last.
+ */
+internal fun guideRowAt(yDp: Float, focusedIndex: Int, count: Int): Int? {
+    if (yDp < 0f || count == 0) return null
+    val first = anchoredFirstItem(focusedIndex)
+    val row = RowHeight.value
+    val panelTop = (focusedIndex - first) * row
+    val at = when {
+        yDp < panelTop -> first + (yDp / row).toInt()
+        yDp < panelTop + PanelHeight.value -> focusedIndex
+        else -> focusedIndex + 1 + ((yDp - panelTop - PanelHeight.value) / row).toInt()
+    }
+    return at.takeIf { it < count }
+}
 private val FavoriteColor = Color(0xFFE2B340)
 
 /** Test tag of the focusable guide list. */
@@ -180,6 +200,20 @@ fun GuideList(
         return true // the list keeps focus at the bottom end
     }
 
+    // Mouse (desktop): pick a channel, open the one already picked (so a double click watches).
+    val density = LocalDensity.current
+    fun rowAt(position: Offset): Int? = guideRowAt(with(density) { position.y.toDp().value }, index, channels.size)
+    fun clickAt(position: Offset) {
+        focusRequester.requestFocus()
+        val row = rowAt(position) ?: return
+        if (row == index) {
+            focused?.let(onWatch)
+        } else {
+            listState.requestScrollToItem(anchoredFirstItem(row))
+            onFocusedIndexChange(row)
+        }
+    }
+
     fun moveProgramme(delta: Int): Boolean {
         val next = GuideTimeline.step(focusedProgrammes, cursor, now, delta)
         if (next != GuideTimeline.NO_MOVE) onCursorChange(next)
@@ -209,6 +243,12 @@ fun GuideList(
                         else -> false
                     }
                 }
+                .mouseInput(
+                    onClick = ::clickAt,
+                    onSecondaryClick = { position -> rowAt(position)?.let { channels[it] }?.let(onToggleFavorite) },
+                    // The wheel walks the channels like ▲/▼, but never leaves the list for the search field.
+                    onWheel = { notches -> moveChannel(notches.coerceAtLeast(-index)) },
+                )
                 .combinedClickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
