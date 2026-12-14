@@ -1,5 +1,8 @@
 package app.gatonet.tv.ui.categories
 
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.category_all
+import app.gatonet.tv.ui.shared.resources.nav_categories
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
@@ -22,13 +25,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import app.gatonet.tv.R
 import app.gatonet.tv.ui.components.requestFocusAfterLayout
 import app.gatonet.tv.core.model.ChannelQueries
 import app.gatonet.tv.core.model.ParsedChannel
@@ -49,7 +51,7 @@ fun CategoryPanel(
 
     Column(modifier = modifier) {
         Text(
-            stringResource(R.string.nav_categories),
+            stringResource(Res.string.nav_categories),
             color = MaterialTheme.colorScheme.onBackground,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
@@ -58,7 +60,7 @@ fun CategoryPanel(
         LazyColumn(modifier = Modifier.fillMaxWidth().focusGroup()) {
             item {
                 CategoryRow(
-                    name = stringResource(R.string.category_all),
+                    name = stringResource(Res.string.category_all),
                     count = channels.size,
                     active = selected == null,
                     onClick = { onPick(null) },

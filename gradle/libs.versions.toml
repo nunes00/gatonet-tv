@@ -10,6 +10,8 @@ okhttp = "4.12.0"
 coil = "3.0.4"
 datastore = "1.1.7"
 coroutines = "1.9.0"
+# Compose Multiplatform 1.9.3 runs androidx.compose 1.9.4 on Android = the composeBom above (same Compose on the TV).
+composeMultiplatform = "1.9.3"
 media3 = "1.11.0"
 junit = "4.13.2"
 orgJson = "20240303"
@@ -51,6 +53,9 @@ kxml2 = { group = "net.sf.kxml", name = "kxml2", version.ref = "kxml2" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

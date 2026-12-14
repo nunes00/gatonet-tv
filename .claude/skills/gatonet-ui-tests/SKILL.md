@@ -36,12 +36,12 @@ class XyzTest {
     @Test fun something() {
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false) // only when testing focus
         rule.setContent { GatoNetTheme { MyComposable(...) } }
-        rule.onNodeWithText(str(R.string.some_thing)).assertIsFocused()
+        rule.onNodeWithText(str(Res.string.some_thing)).assertIsFocused()
     }
 }
 ```
 
-- **Strings:** use `str(R.string.x, args)` (helper in `TestStrings.kt`), never hard-coded text. That keeps
+- **Strings:** use `str(Res.string.x, args)` (Compose Resources; `Res` from `app.gatonet.tv.ui.shared.resources`) (helper in `TestStrings.kt`), never hard-coded text. That keeps
   tests passing whatever the device locale is (English default, `pt-BR`).
 - **Always wrap in `GatoNetTheme`** (app colors and typography).
 - **State that changes in the test:** `var s by mutableStateOf(...)` outside `setContent` and change it
@@ -52,7 +52,7 @@ class XyzTest {
 - Instrumentation runs in **touch mode**; in that mode `Modifier.clickable` is **not focusable**.
   TV is keyboard/D-pad: for focus assertions call `setInTouchMode(false)` before `setContent`.
 - In the **merged** tree, a clickable row's text belongs to the row itself:
-  `onNodeWithText(str(R.string.category_all)).assertIsFocused()` works; don't build selectors with `hasAnyChild`.
+  `onNodeWithText(str(Res.string.category_all)).assertIsFocused()` works; don't build selectors with `hasAnyChild`.
 - Initial focus failing in a test is usually a real bug (focus requested before layout) —
   investigate the app before "fixing" the test (see `requestFocusAfterLayout` in the gatonet-code skill).
 - Text field: `onNode(hasSetTextAction())`, `performClick()` + `performTextInput("...")`.

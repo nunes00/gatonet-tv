@@ -30,8 +30,10 @@ because that buys cheap unit tests. Composables only draw state and forward even
 
 ## Project rules (and why)
 
-- **Text only in `strings.xml`.** The default `res/values/strings.xml` is **English**; translations live in
-  `res/values-<locale>/` (today `values-pt/`). Every new string goes into **all** locales in the same change.
+- **Text only in the `:ui` string resources** (Compose Resources): the default
+  `ui/src/commonMain/composeResources/values/strings.xml` is **English**; translations live in
+  `composeResources/values-<locale>/` (today `values-pt/`). Every new string goes into **all** locales in the same change.
+  Read with `stringResource(Res.string.x)` from `org.jetbrains.compose.resources` (not `androidx.compose.ui.res`).
   The user can force the language in Settings (`AppLanguage` + `LanguagePreference`, applied in
   `MainActivity.attachBaseContext`): read strings from the activity/Compose context, never from the
   Application context (it doesn't get the override). Dates: `rememberDateFormat` / `UiLocale`.

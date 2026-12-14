@@ -1,5 +1,7 @@
 package app.gatonet.tv.ui.guide
 
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.guide_no_epg
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -12,7 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -26,7 +28,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.MaterialTheme
-import app.gatonet.tv.R
 import app.gatonet.tv.core.epg.EpgLayout
 import app.gatonet.tv.core.epg.EpgSegment
 import app.gatonet.tv.core.model.EpgProgramme
@@ -73,7 +74,7 @@ internal fun Timeline(
 ) {
     val primary = MaterialTheme.colorScheme.primary
     val onBackground = MaterialTheme.colorScheme.onBackground
-    val noEpg = stringResource(R.string.guide_no_epg)
+    val noEpg = stringResource(Res.string.guide_no_epg)
     val blocks = remember(programmes, windowStart, windowEnd, now, hourFmt) {
         layoutBlocks(programmes, windowStart, windowEnd, now, hourFmt)
     }

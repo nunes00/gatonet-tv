@@ -1,14 +1,19 @@
 package app.gatonet.tv.ui.guide
 
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.epg_failed
+import app.gatonet.tv.ui.shared.resources.epg_failed_empty
+import app.gatonet.tv.ui.shared.resources.epg_no_match
+import app.gatonet.tv.ui.shared.resources.error_unknown
+import app.gatonet.tv.ui.shared.resources.guide_epg_loading
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import app.gatonet.tv.R
 import app.gatonet.tv.core.epg.GuideNotice
 import app.gatonet.tv.ui.theme.GatoNetColors
 
@@ -16,10 +21,10 @@ import app.gatonet.tv.ui.theme.GatoNetColors
 @Composable
 fun GuideNoticeBar(notice: GuideNotice, modifier: Modifier = Modifier) {
     val text = when (notice) {
-        GuideNotice.Loading -> stringResource(R.string.guide_epg_loading)
-        is GuideNotice.Failed -> stringResource(R.string.epg_failed, notice.detail ?: stringResource(R.string.error_unknown))
-        GuideNotice.EmptyGuide -> stringResource(R.string.epg_failed_empty)
-        GuideNotice.NoMatch -> stringResource(R.string.epg_no_match)
+        GuideNotice.Loading -> stringResource(Res.string.guide_epg_loading)
+        is GuideNotice.Failed -> stringResource(Res.string.epg_failed, notice.detail ?: stringResource(Res.string.error_unknown))
+        GuideNotice.EmptyGuide -> stringResource(Res.string.epg_failed_empty)
+        GuideNotice.NoMatch -> stringResource(Res.string.epg_no_match)
     }
     Text(
         text,

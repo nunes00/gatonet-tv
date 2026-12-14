@@ -1,5 +1,19 @@
 package app.gatonet.tv.ui.guide
 
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.action_retry
+import app.gatonet.tv.ui.shared.resources.category_empty
+import app.gatonet.tv.ui.shared.resources.category_empty_detail
+import app.gatonet.tv.ui.shared.resources.channels_loading
+import app.gatonet.tv.ui.shared.resources.channels_loading_detail
+import app.gatonet.tv.ui.shared.resources.error_playlist_empty
+import app.gatonet.tv.ui.shared.resources.error_playlist_title
+import app.gatonet.tv.ui.shared.resources.error_unknown
+import app.gatonet.tv.ui.shared.resources.favorites_empty
+import app.gatonet.tv.ui.shared.resources.favorites_empty_detail
+import app.gatonet.tv.ui.shared.resources.favorites_hint
+import app.gatonet.tv.ui.shared.resources.search_empty
+import app.gatonet.tv.ui.shared.resources.search_empty_detail
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -11,13 +25,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import app.gatonet.tv.R
 import app.gatonet.tv.core.epg.GuideNotice
 import app.gatonet.tv.core.model.EpgIndex
 import app.gatonet.tv.core.model.NumberedChannel
@@ -77,7 +90,7 @@ fun GuideScreen(
         if (filters.favoritesOnly && channels.isNotEmpty()) {
             // How to add/remove favorites — shown on the favorites filter only.
             Text(
-                stringResource(R.string.favorites_hint),
+                stringResource(Res.string.favorites_hint),
                 color = GatoNetColors.Muted,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(start = 28.dp, bottom = 6.dp),
@@ -86,8 +99,8 @@ fun GuideScreen(
         Box(Modifier.fillMaxWidth().weight(1f)) {
             when (state) {
                 ChannelsUiState.Loading -> BrandMessage(
-                    title = stringResource(R.string.channels_loading),
-                    detail = stringResource(R.string.channels_loading_detail),
+                    title = stringResource(Res.string.channels_loading),
+                    detail = stringResource(Res.string.channels_loading_detail),
                     expressive = false,
                 )
                 ChannelsUiState.NeedsUrl -> Unit
@@ -112,9 +125,9 @@ fun GuideScreen(
                     )
                     if (channels.isEmpty()) {
                         val (title, detail) = when {
-                            filters.favoritesOnly -> R.string.favorites_empty to R.string.favorites_empty_detail
-                            filters.query.isNotBlank() -> R.string.search_empty to R.string.search_empty_detail
-                            else -> R.string.category_empty to R.string.category_empty_detail
+                            filters.favoritesOnly -> Res.string.favorites_empty to Res.string.favorites_empty_detail
+                            filters.query.isNotBlank() -> Res.string.search_empty to Res.string.search_empty_detail
+                            else -> Res.string.category_empty to Res.string.category_empty_detail
                         }
                         BrandMessage(title = stringResource(title), detail = stringResource(detail))
                     } else {
@@ -129,12 +142,12 @@ fun GuideScreen(
 @Composable
 private fun ErrorBlock(error: LoadError, onReload: () -> Unit) {
     val detail = when (error) {
-        LoadError.EmptyPlaylist -> stringResource(R.string.error_playlist_empty)
-        is LoadError.Network -> error.detail ?: stringResource(R.string.error_unknown)
+        LoadError.EmptyPlaylist -> stringResource(Res.string.error_playlist_empty)
+        is LoadError.Network -> error.detail ?: stringResource(Res.string.error_unknown)
     }
     Column(Modifier.padding(horizontal = 28.dp, vertical = 24.dp)) {
         Text(
-            stringResource(R.string.error_playlist_title),
+            stringResource(Res.string.error_playlist_title),
             color = MaterialTheme.colorScheme.onBackground,
             fontSize = 16.sp,
             fontWeight = FontWeight.Medium,
@@ -142,6 +155,6 @@ private fun ErrorBlock(error: LoadError, onReload: () -> Unit) {
         Spacer(Modifier.height(4.dp))
         Text(detail, color = GatoNetColors.Muted, fontSize = 13.sp)
         Spacer(Modifier.height(12.dp))
-        PrimaryButton(stringResource(R.string.action_retry), onClick = onReload)
+        PrimaryButton(stringResource(Res.string.action_retry), onClick = onReload)
     }
 }

@@ -1,5 +1,9 @@
 package app.gatonet.tv.ui
 
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.exit_cancel
+import app.gatonet.tv.ui.shared.resources.exit_confirm
+import app.gatonet.tv.ui.shared.resources.exit_title
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -7,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import app.gatonet.tv.R
 import app.gatonet.tv.ui.components.ExitDialog
 import app.gatonet.tv.ui.theme.GatoNetTheme
 import org.junit.Assert.assertEquals
@@ -31,16 +34,16 @@ class ExitDialogTest {
     fun cancelHasInitialFocusSoAStrayOkNeverExits() {
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         show()
-        rule.onNodeWithText(str(R.string.exit_title)).assertIsDisplayed()
-        rule.onNodeWithText(str(R.string.exit_cancel)).assertIsFocused()
+        rule.onNodeWithText(str(Res.string.exit_title)).assertIsDisplayed()
+        rule.onNodeWithText(str(Res.string.exit_cancel)).assertIsFocused()
     }
 
     @Test
     fun buttonsReportTheChoice() {
         show()
-        rule.onNodeWithText(str(R.string.exit_cancel)).performClick()
+        rule.onNodeWithText(str(Res.string.exit_cancel)).performClick()
         assertEquals(1, dismissed)
-        rule.onNodeWithText(str(R.string.exit_confirm)).performClick()
+        rule.onNodeWithText(str(Res.string.exit_confirm)).performClick()
         assertEquals(1, confirmed)
     }
 }

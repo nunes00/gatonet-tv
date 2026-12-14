@@ -1,5 +1,9 @@
 package app.gatonet.tv.ui.player
 
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.now_playing
+import app.gatonet.tv.ui.shared.resources.player_hint_zap
+import app.gatonet.tv.ui.shared.resources.player_next
 import app.gatonet.tv.core.player.PlaybackStatus
 import app.gatonet.tv.ui.components.rememberDateFormat
 import androidx.activity.compose.BackHandler
@@ -36,14 +40,13 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import app.gatonet.tv.R
 import app.gatonet.tv.ui.components.requestFocusAfterLayout
 import app.gatonet.tv.core.model.EpgIndex
 import app.gatonet.tv.core.model.EpgProgramme
@@ -153,7 +156,7 @@ private fun InfoBar(channel: ParsedChannel, number: Int?, epg: EpgIndex, now: Lo
         if (current != null) {
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.now_playing, current.title), color = Color.White, fontSize = 18.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                Text(stringResource(Res.string.now_playing, current.title), color = Color.White, fontSize = 18.sp, maxLines = 1, modifier = Modifier.weight(1f))
                 Text(timeRange(hourFmt, current), color = Color.White.copy(alpha = 0.7f), fontSize = 16.sp)
             }
             Spacer(Modifier.height(8.dp))
@@ -162,14 +165,14 @@ private fun InfoBar(channel: ParsedChannel, number: Int?, epg: EpgIndex, now: Lo
         if (next != null) {
             Spacer(Modifier.height(10.dp))
             Text(
-                stringResource(R.string.player_next, "${next.title} (${hourFmt.format(Date(next.startUtc))})"),
+                stringResource(Res.string.player_next, "${next.title} (${hourFmt.format(Date(next.startUtc))})"),
                 color = Color.White.copy(alpha = 0.7f),
                 fontSize = 16.sp,
                 maxLines = 1,
             )
         }
         Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.player_hint_zap), color = Color.White.copy(alpha = 0.5f), fontSize = 13.sp)
+        Text(stringResource(Res.string.player_hint_zap), color = Color.White.copy(alpha = 0.5f), fontSize = 13.sp)
     }
 }
 

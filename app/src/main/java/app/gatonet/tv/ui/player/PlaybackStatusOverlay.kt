@@ -1,5 +1,15 @@
 package app.gatonet.tv.ui.player
 
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.playback_failed_network
+import app.gatonet.tv.ui.shared.resources.playback_failed_source
+import app.gatonet.tv.ui.shared.resources.playback_failed_title
+import app.gatonet.tv.ui.shared.resources.playback_failed_unavailable
+import app.gatonet.tv.ui.shared.resources.playback_failed_unknown
+import app.gatonet.tv.ui.shared.resources.playback_failed_unsupported
+import app.gatonet.tv.ui.shared.resources.playback_loading
+import app.gatonet.tv.ui.shared.resources.playback_retry_hint
+import app.gatonet.tv.ui.shared.resources.playback_retrying
 import app.gatonet.tv.core.player.FailureReason
 import app.gatonet.tv.core.player.PlaybackStatus
 import android.graphics.drawable.Animatable
@@ -23,7 +33,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -59,13 +70,13 @@ fun PlaybackStatusOverlay(
                 is PlaybackStatus.Reconnecting -> status.attempt to status.maxAttempts
                 else -> 0 to 0
             }
-            CatSpinner(compact, modifier, caption = stringResource(R.string.playback_retrying, attempt, max))
+            CatSpinner(compact, modifier, caption = stringResource(Res.string.playback_retrying, attempt, max))
         }
 
         is PlaybackStatus.Failed -> Badge(modifier, compact) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(max = 640.dp)) {
                 Text(
-                    stringResource(R.string.playback_failed_title),
+                    stringResource(Res.string.playback_failed_title),
                     color = Color.White,
                     fontSize = titleSize,
                     fontWeight = FontWeight.SemiBold,
@@ -80,7 +91,7 @@ fun PlaybackStatusOverlay(
                 )
                 if (showRetryHint && status.reason != FailureReason.UNSUPPORTED) {
                     Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.playback_retry_hint), color = Color.White, fontSize = bodySize, fontWeight = FontWeight.Medium)
+                    Text(stringResource(Res.string.playback_retry_hint), color = Color.White, fontSize = bodySize, fontWeight = FontWeight.Medium)
                 }
             }
         }
@@ -99,12 +110,12 @@ private fun Badge(modifier: Modifier, compact: Boolean, content: @Composable () 
     }
 }
 
-private fun FailureReason.messageRes(): Int = when (this) {
-    FailureReason.NETWORK -> R.string.playback_failed_network
-    FailureReason.UNAVAILABLE -> R.string.playback_failed_unavailable
-    FailureReason.SOURCE -> R.string.playback_failed_source
-    FailureReason.UNSUPPORTED -> R.string.playback_failed_unsupported
-    FailureReason.UNKNOWN -> R.string.playback_failed_unknown
+private fun FailureReason.messageRes(): StringResource = when (this) {
+    FailureReason.NETWORK -> Res.string.playback_failed_network
+    FailureReason.UNAVAILABLE -> Res.string.playback_failed_unavailable
+    FailureReason.SOURCE -> Res.string.playback_failed_source
+    FailureReason.UNSUPPORTED -> Res.string.playback_failed_unsupported
+    FailureReason.UNKNOWN -> Res.string.playback_failed_unknown
 }
 
 /** Test tag of the loading spinner's ring. */
@@ -125,7 +136,7 @@ private fun CatSpinner(compact: Boolean, modifier: Modifier, caption: String? = 
     val ring = if (compact) 53.dp else 125.dp
     val cat = if (compact) 34.dp else 82.dp
     val ringRes = if (compact) R.drawable.loading_ring_small else R.drawable.loading_ring
-    val label = stringResource(R.string.playback_loading)
+    val label = stringResource(Res.string.playback_loading)
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,

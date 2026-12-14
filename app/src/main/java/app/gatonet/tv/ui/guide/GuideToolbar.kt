@@ -1,5 +1,11 @@
 package app.gatonet.tv.ui.guide
 
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.category_all
+import app.gatonet.tv.ui.shared.resources.guide_category
+import app.gatonet.tv.ui.shared.resources.guide_search_hint
+import app.gatonet.tv.ui.shared.resources.nav_favorites
+import app.gatonet.tv.ui.shared.resources.nav_settings
 import app.gatonet.tv.ui.components.rememberDateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,7 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -41,7 +47,6 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import app.gatonet.tv.R
 import app.gatonet.tv.ui.components.BrandCat
 import app.gatonet.tv.ui.components.TvTextField
 import app.gatonet.tv.ui.theme.GatoNetColors
@@ -78,22 +83,22 @@ fun GuideToolbar(
         TvTextField(
             value = query,
             onValueChange = onQueryChange,
-            placeholder = stringResource(R.string.guide_search_hint),
+            placeholder = stringResource(Res.string.guide_search_hint),
             leadingIcon = Icons.Filled.Search,
             fontSize = 14.sp,
             keyboardOnFocus = false,
             modifier = Modifier.width(260.dp).clip(ToolbarShape).focusRequester(searchFocus),
         )
         ToolbarButton(onClick = onPickCategory) { fg ->
-            Text(stringResource(R.string.guide_category), color = GatoNetColors.Muted, fontSize = 14.sp)
+            Text(stringResource(Res.string.guide_category), color = GatoNetColors.Muted, fontSize = 14.sp)
             Spacer(Modifier.width(6.dp))
-            Text(category ?: stringResource(R.string.category_all), color = fg, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            Text(category ?: stringResource(Res.string.category_all), color = fg, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
             Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = GatoNetColors.Muted, modifier = Modifier.size(18.dp))
         }
         ToolbarButton(onClick = onToggleFavorites, active = favoritesOnly) { fg ->
             Icon(Icons.Filled.Star, contentDescription = null, tint = if (favoritesOnly) Color(0xFFE2B340) else fg, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.nav_favorites), color = fg, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Text(stringResource(Res.string.nav_favorites), color = fg, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
         Spacer(Modifier.weight(1f))
         SettingsButton(onClick = onOpenSettings)
@@ -135,7 +140,7 @@ private fun ToolbarButton(
 private fun SettingsButton(onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val label = stringResource(R.string.nav_settings)
+    val label = stringResource(Res.string.nav_settings)
     Box(
         modifier = Modifier
             .size(44.dp)

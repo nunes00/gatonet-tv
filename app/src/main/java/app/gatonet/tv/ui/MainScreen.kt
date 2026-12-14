@@ -1,5 +1,8 @@
 package app.gatonet.tv.ui
 
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.sources_title_first_run
+import app.gatonet.tv.ui.shared.resources.sources_title_settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -16,13 +19,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.tv.material3.MaterialTheme
-import app.gatonet.tv.R
 import app.gatonet.tv.core.model.ChannelQueries
 import app.gatonet.tv.core.model.ParsedChannel
 import app.gatonet.tv.ui.categories.CategoryPanel
@@ -140,7 +142,7 @@ fun MainScreen(
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         when {
             state is ChannelsUiState.NeedsUrl -> SourcesForm(
-                title = stringResource(R.string.sources_title_first_run),
+                title = stringResource(Res.string.sources_title_first_run),
                 initialM3u = saved.m3u ?: MainViewModel.SUGGESTED_URL,
                 initialEpg = saved.epg ?: MainViewModel.DEFAULT_EPG_URL,
                 onSubmit = vm::saveUrls,
@@ -149,7 +151,7 @@ fun MainScreen(
             )
 
             screen == Screen.SETTINGS -> SourcesForm(
-                title = stringResource(R.string.sources_title_settings),
+                title = stringResource(Res.string.sources_title_settings),
                 initialM3u = saved.m3u ?: MainViewModel.SUGGESTED_URL,
                 initialEpg = saved.epg ?: MainViewModel.DEFAULT_EPG_URL,
                 onSubmit = { m3u, epgUrl -> vm.saveUrls(m3u, epgUrl); screen = Screen.GUIDE },

@@ -1,5 +1,17 @@
 package app.gatonet.tv.ui.guide
 
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.epg_details_future
+import app.gatonet.tv.ui.shared.resources.epg_details_live
+import app.gatonet.tv.ui.shared.resources.epg_details_no_desc
+import app.gatonet.tv.ui.shared.resources.epg_details_past
+import app.gatonet.tv.ui.shared.resources.favorite
+import app.gatonet.tv.ui.shared.resources.guide_channel_count
+import app.gatonet.tv.ui.shared.resources.guide_key_programmes
+import app.gatonet.tv.ui.shared.resources.guide_minutes_left
+import app.gatonet.tv.ui.shared.resources.guide_no_epg
+import app.gatonet.tv.ui.shared.resources.guide_no_epg_detail
+import app.gatonet.tv.ui.shared.resources.guide_starts_in
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -52,8 +64,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontWeight
@@ -65,7 +77,6 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import app.gatonet.tv.R
 import app.gatonet.tv.core.epg.EpgLayout
 import app.gatonet.tv.core.epg.EpgSegment
 import app.gatonet.tv.core.epg.GuideTimeline
@@ -177,7 +188,7 @@ fun GuideList(
 
     Column(modifier = modifier) {
         Ruler(
-            label = "${dayFmt.format(Date(windowStart))} · ${pluralStringResource(R.plurals.guide_channel_count, channels.size, channels.size)}",
+            label = "${dayFmt.format(Date(windowStart))} · ${pluralStringResource(Res.plurals.guide_channel_count, channels.size, channels.size)}",
             windowStart = windowStart,
             now = now,
             hourFmt = hourFmt,
@@ -337,7 +348,7 @@ private fun ChannelCell(item: NumberedChannel, isFavorite: Boolean, large: Boole
         if (isFavorite) {
             Icon(
                 Icons.Filled.Star,
-                contentDescription = stringResource(R.string.favorite),
+                contentDescription = stringResource(Res.string.favorite),
                 tint = FavoriteColor,
                 modifier = Modifier.padding(horizontal = 8.dp).size(14.dp),
             )
@@ -432,7 +443,7 @@ private fun NoGuideNotice(modifier: Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            stringResource(R.string.guide_no_epg),
+            stringResource(Res.string.guide_no_epg),
             color = GatoNetColors.Muted,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
@@ -441,7 +452,7 @@ private fun NoGuideNotice(modifier: Modifier) {
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            stringResource(R.string.guide_no_epg_detail),
+            stringResource(Res.string.guide_no_epg_detail),
             color = GatoNetColors.Muted.copy(alpha = 0.8f),
             fontSize = 12.sp,
             lineHeight = 17.sp,
@@ -478,8 +489,8 @@ private fun ProgrammeDetails(
         Spacer(Modifier.width(24.dp))
         Text(
             when {
-                programme == null -> stringResource(R.string.guide_no_epg) + ". " + stringResource(R.string.guide_no_epg_detail)
-                else -> programme.desc ?: stringResource(R.string.epg_details_no_desc)
+                programme == null -> stringResource(Res.string.guide_no_epg) + ". " + stringResource(Res.string.guide_no_epg_detail)
+                else -> programme.desc ?: stringResource(Res.string.epg_details_no_desc)
             },
             color = if (programme?.desc != null) MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f) else GatoNetColors.Dim,
             fontSize = 12.sp,
@@ -490,7 +501,7 @@ private fun ProgrammeDetails(
         )
         Spacer(Modifier.width(24.dp))
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (programme != null) KeyHint("◀ ▶", stringResource(R.string.guide_key_programmes))
+            if (programme != null) KeyHint("◀ ▶", stringResource(Res.string.guide_key_programmes))
         }
     }
 }
@@ -501,7 +512,7 @@ private fun StatusLine(p: EpgProgramme, now: Long, hourFmt: SimpleDateFormat) {
     val past = p.stopUtc <= now
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            stringResource(if (live) R.string.epg_details_live else if (past) R.string.epg_details_past else R.string.epg_details_future).uppercase(UiLocale),
+            stringResource(if (live) Res.string.epg_details_live else if (past) Res.string.epg_details_past else Res.string.epg_details_future).uppercase(UiLocale),
             color = if (live) Color(0xFF8DBBF3) else MaterialTheme.colorScheme.onSurface,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
@@ -522,11 +533,11 @@ private fun StatusLine(p: EpgProgramme, now: Long, hourFmt: SimpleDateFormat) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(GuideTimeline.progress(p, now)).background(MaterialTheme.colorScheme.primary))
             }
             Text(stop, color = GatoNetColors.Muted, fontSize = 12.sp, maxLines = 1, softWrap = false)
-            Text(" · " + stringResource(R.string.guide_minutes_left, GuideTimeline.minutesLeft(p, now)), color = GatoNetColors.Muted, fontSize = 12.sp, maxLines = 1, softWrap = false)
+            Text(" · " + stringResource(Res.string.guide_minutes_left, GuideTimeline.minutesLeft(p, now)), color = GatoNetColors.Muted, fontSize = 12.sp, maxLines = 1, softWrap = false)
         } else {
             Text("$start – $stop", color = GatoNetColors.Muted, fontSize = 12.sp, maxLines = 1, softWrap = false)
             if (!past) {
-                Text(" · " + stringResource(R.string.guide_starts_in, GuideTimeline.minutesUntil(p, now)), color = GatoNetColors.Muted, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                Text(" · " + stringResource(Res.string.guide_starts_in, GuideTimeline.minutesUntil(p, now)), color = GatoNetColors.Muted, fontSize = 12.sp, maxLines = 1, softWrap = false)
             }
         }
     }

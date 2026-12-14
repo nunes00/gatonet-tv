@@ -1,5 +1,8 @@
 package app.gatonet.tv.ui.components
 
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.app_name
+import app.gatonet.tv.ui.shared.resources.brand_signature
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -49,7 +52,7 @@ fun BrandLockup(height: Dp, modifier: Modifier = Modifier) {
         Spacer(Modifier.width(height * 0.22f))
         Image(
             painter = painterResource(R.drawable.brand_wordmark),
-            contentDescription = stringResource(R.string.app_name),
+            contentDescription = stringResource(Res.string.app_name),
             modifier = Modifier.height(height * 0.42f),
         )
     }
@@ -62,7 +65,7 @@ fun BrandSignature(modifier: Modifier = Modifier) {
         BrandCat(22.dp)
         Spacer(Modifier.width(8.dp))
         Text(
-            stringResource(R.string.brand_signature, stringResource(R.string.app_name), BuildConfig.VERSION_NAME),
+            stringResource(Res.string.brand_signature, stringResource(Res.string.app_name), BuildConfig.VERSION_NAME),
             color = GatoNetColors.Muted,
             fontSize = 12.sp,
         )

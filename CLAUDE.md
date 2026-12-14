@@ -45,11 +45,15 @@ On macOS 26 + emulator 37.2.13 the **emulator window receives no clicks/keys**
 - a real device (**GP520**) via ADB sideload.
 Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`).
 
-## Architecture (two modules, package boundaries)
+## Architecture (three modules, package boundaries)
 - **`:core`** (`core/src/main/kotlin/app/gatonet/tv/core/`) — plain **Kotlin/JVM** library, no `android.*`: the code
   shared with the planned desktop app (every target is a JVM, so no KMP needed; becomes KMP only if iOS comes).
   Platform pieces are injected: the XML pull parser, the settings `DataStore`, the cache `File`s. `org.json` and
   `kxml2` are `compileOnly` (Android ships them in the platform; bundling them would duplicate platform classes).
+- **`:ui`** (`ui/src/`) — **Compose Multiplatform** library (Android + desktop JVM) that the screens are moving into
+  (step 3 of the desktop port). Today it holds the **UI strings** (Compose Resources) and the `PlatformText` proof;
+  `androidMain` uses tv-material3 so the TV look and performance stay as they are, `desktopMain` gets its own.
+  Compose Multiplatform 1.9.3 on Android is plain androidx.compose (the app already resolves 1.10.3).
 - **`:app`** (`app/src/main/java/app/gatonet/tv/`) — Android TV: UI, player, DI, `LanguagePreference` (SharedPreferences).
 
 `:app` files:
@@ -80,7 +84,7 @@ Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`)
   `PlaylistRepository`/`EpgRepository` (validate-then-swap refresh → `RefreshResult`)
 - `core/datastore/SettingsRepository.kt` — DataStore: M3U URL, EPG URL, favorites (receives the `DataStore`)
 
-Rules: UI text **always** in `strings.xml` (every locale); new logic goes into `:core` (pure, testable, never `android.*`)
+Rules: UI text **always** in the `:ui` string resources (every locale); new logic goes into `:core` (pure, testable, never `android.*`)
 and not into composables; heavy parsing runs on `Dispatchers.Default`, I/O on `Dispatchers.IO`.
 
 ### Data flow
@@ -89,8 +93,11 @@ opens **instantly and offline**. In parallel, a refresh downloads M3U/XMLTV, par
 rewrites the cache (validate-then-swap: it only writes if the parse isn't empty).
 
 ## Internationalization
-- `res/values/strings.xml` = **English (default)**; `res/values-pt/strings.xml` = Portuguese (Brazilian
-  wording, also served to `pt-PT` and any other `pt` locale). Any other device language gets English.
+- UI strings are **Compose Resources** in `:ui`: `ui/src/commonMain/composeResources/values/strings.xml` = **English
+  (default)**; `values-pt/strings.xml` = Portuguese (Brazilian wording, also served to `pt-PT` and any other `pt`
+  locale). Any other device language gets English. Code reads them with `stringResource(Res.string.x)`
+  (`org.jetbrains.compose.resources`, `Res` in `app.gatonet.tv.ui.shared.resources`, public). The app's own
+  `res/values*/strings.xml` keep only `app_name` (launcher label, and `pt` in the generated locale config).
 - **Every new string goes into all locales in the same change.** `translatable="false"` only for
   non-text tokens (`url_placeholder`, `epg_empty_cell`, `app_name_short`); they live only in `values/`.
 - Dates/times use the device locale: `UiLocale` / `rememberDateFormat(pattern)` in `ui/components/UiLocale.kt`
@@ -98,13 +105,15 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - **In-app language** (Settings and the first-run screen): *System language* / *English* / *Português*. Needed because
   the GP520 runs Android 11 (no per-app language) with its system in English. Pure model `core/model/AppLanguage`;
   stored in SharedPreferences (`core/datastore/LanguagePreference` in `:app`, read synchronously) and applied in
-  `MainActivity.attachBaseContext` (wraps the context with the chosen locale); changing it calls `recreate()`
+  `MainActivity.attachBaseContext` (wraps the context with the chosen locale **and** sets `Locale.setDefault`, which Compose Resources follows —
+  without it the strings ignore the in-app choice); changing it calls `recreate()`
   (screen state is `rememberSaveable`, the ViewModel survives). *System language* = no override.
 - `androidResources.generateLocaleConfig = true` + `res/resources.properties` (`unqualifiedResLocale=en-US`)
   → the system's per-app language picker on Android 13+ (honored when the in-app choice is *System language*).
-  Adding a language = a new `values-<lang>/strings.xml` + an `AppLanguage` entry.
+  Adding a language = a new `composeResources/values-<lang>/strings.xml` + `res/values-<lang>/strings.xml` (app_name)
+  + an `AppLanguage` entry.
 - The brand name **GatoNet TV** is not translated. Microcopy keeps the tone (wry, short), not the literal words.
-- Tests: UI tests resolve strings with `str(R.string.x)` (never hard-coded copy), so they pass in any locale.
+- Tests: UI tests resolve strings with `str(Res.string.x)` (never hard-coded copy), so they pass in any locale.
   Test **data** (channel/programme names) may stay in Portuguese — it mirrors the real Brazilian playlist.
 - To check the Portuguese UI on the emulator: Settings → Language → *Português* (the emulator image has no root to change the system locale).
 
@@ -171,7 +180,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - **No Room (for now):** KSP isn't compatible with AGP 9.5's built-in Kotlin, and the classic Kotlin
   plugin breaks with the AGP 9 API. We use a **JSON file cache** (same benefit).
   Migrate to Room when the toolchain unblocks (KSP for AGP 9, or Kotlin 2.3+ with KSP).
-- **Two modules** (`:core` shared, `:app` Android) with package boundaries; a `feature` doesn't depend on another `feature`.
+- **Three modules** (`:core` shared logic, `:ui` shared Compose, `:app` Android) with package boundaries; a `feature` doesn't depend on another `feature`.
 - Never log full stream URLs/credentials.
 - **Release signing:** public APKs use our own key (`keystore.properties`, gitignored, + `GATONET_KEYSTORE_PASSWORD`
   from the macOS Keychain); without it the release falls back to the debug key. Details in the `gatonet-deploy-gp520` skill.

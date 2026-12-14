@@ -1,5 +1,9 @@
 package app.gatonet.tv.ui.components
 
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.exit_cancel
+import app.gatonet.tv.ui.shared.resources.exit_confirm
+import app.gatonet.tv.ui.shared.resources.exit_title
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,14 +17,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import app.gatonet.tv.R
 
 /**
  * "Sair do app?" confirmation. Focus starts on "Cancelar" so an accidental extra OK never
@@ -40,15 +43,15 @@ fun ExitDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
             BrandCat(72.dp)
             Spacer(Modifier.height(14.dp))
             Text(
-                stringResource(R.string.exit_title),
+                stringResource(Res.string.exit_title),
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                PrimaryButton(stringResource(R.string.exit_cancel), primary = false, focusRequester = cancelFocus, onClick = onDismiss)
-                PrimaryButton(stringResource(R.string.exit_confirm), onClick = onConfirm)
+                PrimaryButton(stringResource(Res.string.exit_cancel), primary = false, focusRequester = cancelFocus, onClick = onDismiss)
+                PrimaryButton(stringResource(Res.string.exit_confirm), onClick = onConfirm)
             }
         }
     }

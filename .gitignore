@@ -8,8 +8,9 @@
 .externalNativeBuild
 .cxx
 local.properties
-/app/build/
-/core/build/
+# Build output of every module (app, core, ui, desktop…)
+build/
+.kotlin/
 /sdk-install.log
 *.log
 /emulator.log

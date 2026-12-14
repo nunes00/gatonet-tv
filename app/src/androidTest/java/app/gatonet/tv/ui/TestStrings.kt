@@ -1,8 +1,8 @@
 package app.gatonet.tv.ui
 
-import androidx.annotation.StringRes
-import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 
-/** Resolves app strings so tests do not hard-code UI copy. */
-fun str(@StringRes id: Int, vararg args: Any): String =
-    InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
+/** Resolves the shared UI strings (Compose Resources) so tests do not hard-code UI copy. */
+fun str(id: StringResource, vararg args: Any): String = runBlocking { getString(id, *args) }
