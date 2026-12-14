@@ -63,7 +63,8 @@ Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`)
 - **`:app`** (`app/src/main/java/app/gatonet/tv/`) — Android TV host: player (ExoPlayer), DI, `LanguagePreference`.
 - **`:desktop`** (`desktop/src/main/kotlin/app/gatonet/tv/desktop/`) — Compose Desktop host (Windows, Linux, macOS):
   the same TV screens + mouse. `Main.kt` (window 1280×720, Escape/mouse back button = Back via `DesktopBack`, F11
-  fullscreen), `DesktopContainer` (manual DI like `AppContainer`, data in `DataDirs`: `~/Library/Application Support/GatoNet TV`,
+  fullscreen), `TitleBar` (title bar in the app's dark colour: macOS transparent title bar with the app drawn under it and
+  a 28dp draggable band for the traffic lights; Windows DWM dark mode + caption colour; Linux follows the system theme), `DesktopContainer` (manual DI like `AppContainer`, data in `DataDirs`: `~/Library/Application Support/GatoNet TV`,
   `%APPDATA%\GatoNet TV`, `$XDG_DATA_HOME/gatonet-tv`), `LanguageFile` (in-app language), `DesktopScreenAwake`
   (`caffeinate` / `SetThreadExecutionState` / `xdg-screensaver`), `player/VlcPlaybackEngine` (vlcj 4 + libVLC 3:
   callback surface → Skia bitmap in a Compose `Canvas`; the error reason comes from libVLC's error log via the pure

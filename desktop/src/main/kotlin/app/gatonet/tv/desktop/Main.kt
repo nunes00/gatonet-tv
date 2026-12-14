@@ -1,8 +1,15 @@
 package app.gatonet.tv.desktop
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.window.WindowDraggableArea
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +55,7 @@ private fun applyLanguage(language: AppLanguage) = Locale.setDefault(language.lo
 @OptIn(ExperimentalComposeUiApi::class) // PointerEvent.button (the mouse back button)
 fun main(args: Array<String>) {
     if ("--check-vlc" in args) exitProcess(VlcCheck.run())
+    TitleBar.prepare() // before AWT starts
     val container = DesktopContainer()
     applyLanguage(container.language.get())
     // Channel logos on the shared OkHttp, as on Android.
@@ -86,6 +94,7 @@ fun main(args: Array<String>) {
             },
         ) {
             val player = rememberDesktopPlayer(container.okHttp)
+            LaunchedEffect(Unit) { TitleBar.apply(window, background = 0x0E0E10) } // GatoNetTheme's background
             // The mouse's back button = Back, wherever the pointer is (seen before any child).
             Box(Modifier.fillMaxSize().pointerInput(Unit) {
                 awaitPointerEventScope {
@@ -99,6 +108,13 @@ fun main(args: Array<String>) {
                 }
             }) {
             GatoNetTheme {
+                Column(Modifier.fillMaxSize().background(GatoNetTheme.colors.background)) {
+                // macOS draws the app under its transparent title bar: keep this band for the traffic
+                // lights (in fullscreen the title bar is hidden, so no band).
+                if (TitleBar.isMac && windowState.placement != WindowPlacement.Fullscreen) {
+                    // The app's content covers the title bar, so this band moves the window itself.
+                    WindowDraggableArea { Spacer(Modifier.fillMaxWidth().height(TitleBar.macTitleBarHeight)) }
+                }
                 CompositionLocalProvider(
                     LocalAppVersion provides version,
                     LocalScreenAwake provides screenAwake,
@@ -120,6 +136,7 @@ fun main(args: Array<String>) {
                             },
                         )
                     }
+                }
                 }
             }
             }
