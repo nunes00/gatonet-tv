@@ -21,11 +21,12 @@ report in `core|app/build/reports/tests/` is slower to read). A single test: `--
 
 ## Where they live and what already exists
 
-`core/src/test/kotlin/app/gatonet/tv/core/` (the bulk: parsers, EPG, queries, caches, repositories) and
-`app/src/test/java/app/gatonet/tv/` (player: `PlaybackReducerTest`, `KeepsCurrentStreamTest`) mirror the production packages:
+`core/src/test/kotlin/app/gatonet/tv/core/` (the bulk: parsers, EPG, queries, caches, repositories, player logic) and
+`app/src/test/java/app/gatonet/tv/` (Android-only: `Media3ErrorsTest`) mirror the production packages:
 `M3uParserTest`, `XmltvParserTest`, `EpgIndexTest`, `EpgLayoutTest`, `GuideTimelineTest`, `ChannelQueriesTest`,
 `EpgDownloaderTest`, `ChannelStoreTest`, `EpgStoreTest`, `RepositoriesTest` (refresh suite),
-`PlaybackReducerTest`. Read the nearest neighbor before creating a new one — the style is JUnit 4
+`PlaybackReducerTest`, `PlaybackSessionTest` (timers on virtual time: `runTest` + `backgroundScope`, a fake `PlaybackEngine`).
+Read the nearest neighbor before creating a new one — the style is JUnit 4
 with descriptive camelCase test names (`playlistHttpErrorKeepsPrevious`).
 
 Test **data** (channel names, programme titles, `group-title`s) may stay in Portuguese: it mirrors the

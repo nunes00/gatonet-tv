@@ -16,7 +16,7 @@ every UI decision must work with only ↑↓←→, OK and Back.
 
 | Layer | Package | Rule |
 |---|---|---|
-| Models + pure logic | `core/model/` (`ChannelQueries`), `core/epg/EpgLayout.kt`, `core/epg/GuideTimeline.kt`, `core/epg/GuideNotice.kt`, `ui/player/PlaybackState.kt` | No Android, no Compose → testable on the JVM |
+| Models + pure logic | `core/model/` (`ChannelQueries`), `core/epg/EpgLayout.kt`, `core/epg/GuideTimeline.kt`, `core/epg/GuideNotice.kt`, `core/player/PlaybackState.kt` | No Android, no Compose → testable on the JVM |
 | Parsers | `core/playlist/M3uParser.kt`, `core/epg/XmltvParser.kt` | Streaming; XMLTV receives the injected `XmlPullParser` |
 | Network | `core/network/` | Implements `TextFetcher` (interface) — repositories are tested with fakes |
 | Data | `core/data/` | `ChannelStore`/`EpgStore` (JSON, atomic write) + `PlaylistRepository`/`EpgRepository` |
@@ -71,16 +71,19 @@ because that buys cheap unit tests. Composables only draw state and forward even
   focus search — it skips rows with a single long programme (distant center).
 - No `key` from the stream URL in a `LazyColumn`: repeated URLs in a user playlist would crash the app.
 
-## Player (Media3)
+## Player
 
-`PlayerController` feeds the (pure) `PlaybackReducer` with ExoPlayer events and executes
-the effects (retry with 1s/2s/4s backoff). ExoPlayer loads use
+Shared logic in `:core` (`core/player/`): `PlaybackSession` feeds the (pure) `PlaybackReducer` with the events of a
+`PlaybackEngine` and executes the effects (retry with 1s/2s/4s backoff, 15 s stall watchdog, keep the stream on
+OK/Back). The engine is the only platform part: on Android `ExoPlaybackEngine` (Media3), whose error codes
+`Media3Errors` maps to `FailureReason` (behind-live-window = immediate retry); `PlayerController` just wraps the session
+and exposes the `ExoPlayer` for `PlayerSurface`. ExoPlayer loads use
 `DefaultLoadErrorHandlingPolicy(1)` so the error reaches the reducer quickly (otherwise a dead stream
 sits >90s on "Loading…"). HTTP 4xx = `UNAVAILABLE` (no automatic retry). The player is stopped
 when no video surface is visible (`previewVisible` in `MainScreen`).
 The screen stays on only with active video (`KeepScreenOn(status.keepsScreenOn)` in `MainScreen`) —
 without it the TV screensaver kicks in mid-show (the user doesn't press keys). To change error/retry
-behavior, change the reducer **and** `PlaybackReducerTest`; the controller must stay dumb.
+behavior, change the reducer **and** `PlaybackReducerTest` (timers: `PlaybackSessionTest`); engines must stay dumb.
 
 ## When finishing a change
 

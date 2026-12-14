@@ -1,5 +1,7 @@
 package app.gatonet.tv.ui.player
 
+import app.gatonet.tv.core.player.FailureReason
+import app.gatonet.tv.core.player.PlaybackStatus
 import android.graphics.drawable.Animatable
 import android.view.View
 import android.widget.ImageView

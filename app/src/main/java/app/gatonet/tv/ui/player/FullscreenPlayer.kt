@@ -1,5 +1,6 @@
 package app.gatonet.tv.ui.player
 
+import app.gatonet.tv.core.player.PlaybackStatus
 import app.gatonet.tv.ui.components.rememberDateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility

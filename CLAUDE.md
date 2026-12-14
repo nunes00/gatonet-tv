@@ -65,10 +65,14 @@ Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`)
   `TimelineCanvas` (each timeline row drawn in a single node), `FloatingPreview` (PiP), `GuideNoticeBar` (EPG notice)
 - `ui/components/` — `Controls` (button, `TvTextField`, logo, badge, divider), `Brand` (cat/wordmark/signature/brand message),
   `UiLocale` (device locale + `rememberDateFormat`) · `ui/categories/` (dialog picker) · `ui/settings/SourcesForm.kt`
-- `ui/player/` — `Playback.kt` (`PlayerController`, `PlayerSurface`) + `FullscreenPlayer.kt`
+- `ui/player/` — `Playback.kt` (`ExoPlaybackEngine` + `Media3Errors` → `PlaybackEngine`; `PlayerController` = thin wrapper
+  over the shared `PlaybackSession`; `PlayerSurface`) + `FullscreenPlayer.kt`
 - `ui/theme/Theme.kt` — graphite theme, accent `#2176E0`; extra tokens in `GatoNetColors`
 `:core` packages:
 - `core/model/` — models + `ChannelQueries` (filters, favorites, categories, search — pure/testable)
+- `core/player/` — `PlaybackState.kt` (statuses, events, `RetryPolicy`, pure `PlaybackReducer`, `keepsCurrentStream`) and
+  `PlaybackSession.kt` (`PlaybackEngine` interface + the session: backoff, stall watchdog, keep-the-stream; the desktop
+  app will plug a libVLC engine into it). Engines map their own errors to `FailureReason` (Media3: `Media3Errors`).
 - `core/playlist/M3uParser.kt` · `core/epg/XmltvParser.kt` (injectable pull parser) · `core/epg/EpgLayout.kt` ·
   `core/epg/GuideTimeline.kt` (2.5 h window, cursor, ◀/▶ between programmes — pure) · `core/epg/GuideNotice.kt` (when to show the EPG notice — pure)
 - `core/network/` — `TextFetcher` (interface) + `PlaylistDownloader`, `EpgDownloader` (gunzip)
@@ -118,7 +122,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
   on the bar → clears filters, then "Exit?". Focus is virtual (one focusable node = the list).
 - 399 channels, logos (Coil), **quick search** (numbers kept), counter
 - **Playback** with Media3: preview of the focused channel, **fullscreen** on OK, **Back**, volume
-- **Robust player**: loading/buffering/reconnecting/error states (`PlaybackReducer`, pure),
+- **Robust player**: loading/buffering/reconnecting/error states (`PlaybackReducer`, pure; timers in `PlaybackSession`),
   automatic reconnection with 1s/2s/4s backoff, OK retries after a failure;
   **stall watchdog**: 15 s loading/buffering without progress → reconnects to live
   (found on the GP520: the stream froze during a commercial break without ExoPlayer reporting an error)
@@ -126,7 +130,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
   (number, logo, name, now/next with progress, clock) that hides after 5 s; no "LIVE" tag
 - **No reload on OK/Back**: OK on the channel already in the preview (and Back to it) keeps the stream;
   the single shared ExoPlayer only moves to the other `PlayerView` (pure rule `keepsCurrentStream` in
-  `PlaybackState.kt`: same channel while playing/loading/reconnecting → keep; another channel, stopped or failed → restart)
+  `core/player/PlaybackState.kt`: same channel while playing/loading/reconnecting → keep; another channel, stopped or failed → restart)
 - **Real EPG** (XMLTV) inside the list itself (replaces the old Guide screen): "now" advances
   by itself; programme details in the focused channel's panel.
 - **Guide (EPG) notice** under the top bar (`GuideNoticeBar`, pure rule `core/epg/GuideNotice.of`): loading,
@@ -175,9 +179,9 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 ## Tests
 - Unit (JVM): M3U and XMLTV parsers (kxml2), `EpgIndex`, `EpgLayout`, `ChannelQueries`
   (favorites/categories/search), EPG gunzip, file caches and the **refresh suite**
-  (`RepositoriesTest`: success, HTTP, timeout, empty, garbage → keeps the previous one), `PlaybackReducerTest` (21),
-  zapping/guide in `ChannelQueriesTest` and `GuideTimelineTest`, `AppLanguageTest`, `GuideNoticeTest`, `KeepsCurrentStreamTest`: **108 in total** — 82 in `:core`
-  (`core/src/test/kotlin`, run with `:core:test`) and 26 player tests in `:app` (`:app:testDebugUnitTest`).
+  (`RepositoriesTest`: success, HTTP, timeout, empty, garbage → keeps the previous one), `PlaybackReducerTest` (20), `PlaybackSessionTest` (7, virtual time),
+  zapping/guide in `ChannelQueriesTest` and `GuideTimelineTest`, `AppLanguageTest`, `GuideNoticeTest`, `KeepsCurrentStreamTest`, `Media3ErrorsTest`: **116 in total** — 114 in `:core`
+  (`core/src/test/kotlin`, run with `:core:test`) and 2 in `:app` (`Media3ErrorsTest`, `:app:testDebugUnitTest`).
   `org.json` and `kxml2` are `testImplementation` of `:core`.
 - Instrumented (Compose UI, 20 — includes `GuideListTest`, `BrandTest`, `LanguagePickerTest` and `GuideNoticeBarTest`): `./gradlew :app:connectedDebugAndroidTest` with the emulator up.
   ⚠️ Uninstalls the app at the end → **wipes the cache and favorites** on the emulator — and on **any** connected device:

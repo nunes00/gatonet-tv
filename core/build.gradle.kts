@@ -27,6 +27,7 @@ dependencies {
     compileOnly(libs.kxml2)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test) // virtual time for PlaybackSession's timers
     testImplementation(libs.org.json)
     testImplementation(libs.kxml2)
 }
