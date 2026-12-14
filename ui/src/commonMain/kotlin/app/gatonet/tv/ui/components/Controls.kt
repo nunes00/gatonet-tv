@@ -117,6 +117,9 @@ fun TvTextField(
                 if (keyboardOnFocus) Modifier
                 else Modifier
                     .onFocusChanged { if (!it.hasFocus) editing = false }
+                    // Mouse (desktop): a press anywhere starts editing before the text field handles
+                    // the click, so a click on the text itself focuses it (it used to be dropped there).
+                    .onMousePress { editing = true }
                     .clickable(interactionSource = outerInteraction, indication = null) { editing = true },
             )
             .fillMaxWidth()

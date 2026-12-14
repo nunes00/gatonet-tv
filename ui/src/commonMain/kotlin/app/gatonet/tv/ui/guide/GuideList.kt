@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DontMemoize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -243,11 +244,14 @@ fun GuideList(
                         else -> false
                     }
                 }
+                // @DontMemoize: these call local functions, whose captures (index, channels) the Compose
+                // compiler doesn't see; memoized, they kept the list from before a search and a click
+                // watched the wrong channel (PreviewDoubleClickTest). A fresh lambda per composition is cheap.
                 .mouseInput(
-                    onClick = ::clickAt,
-                    onSecondaryClick = { position -> rowAt(position)?.let { channels[it] }?.let(onToggleFavorite) },
+                    onClick = @DontMemoize { position -> clickAt(position) },
+                    onSecondaryClick = @DontMemoize { position -> rowAt(position)?.let { channels[it] }?.let(onToggleFavorite) },
                     // The wheel walks the channels like ▲/▼, but never leaves the list for the search field.
-                    onWheel = { notches -> moveChannel(notches.coerceAtLeast(-index)) },
+                    onWheel = @DontMemoize { notches -> moveChannel(notches.coerceAtLeast(-index)) },
                 )
                 .combinedClickable(
                     interactionSource = remember { MutableInteractionSource() },

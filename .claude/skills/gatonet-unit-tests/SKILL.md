@@ -24,8 +24,8 @@ report in `core|app/build/reports/tests/` is slower to read). A single test: `--
 
 `core/src/test/kotlin/app/gatonet/tv/core/` (the bulk: parsers, EPG, queries, caches, repositories, player logic) and
 `app/src/test/java/app/gatonet/tv/` (Android-only: `Media3ErrorsTest`), `desktop/src/test/kotlin/` (`DataDirsTest`,
-`VlcErrorsTest`) and `ui/src/desktopTest/kotlin/` (`MouseInputTest` via `runComposeUiTest` + `performMouseInput`,
-`GuideRowAtTest`) mirror the production packages:
+`VlcErrorsTest`, `HlsPlaylistTest`) and `ui/src/desktopTest/kotlin/` (`MouseInputTest` via `runComposeUiTest` + `performMouseInput`,
+`GuideRowAtTest`, `SearchFieldMouseTest`, `PreviewDoubleClickTest`) mirror the production packages:
 `M3uParserTest`, `XmltvParserTest`, `EpgIndexTest`, `EpgLayoutTest`, `GuideTimelineTest`, `ChannelQueriesTest`,
 `EpgDownloaderTest`, `ChannelStoreTest`, `EpgStoreTest`, `RepositoriesTest` (refresh suite),
 `PlaybackReducerTest`, `PlaybackSessionTest` (timers on virtual time: `runTest` + `backgroundScope`, a fake `PlaybackEngine`).

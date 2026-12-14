@@ -27,6 +27,7 @@ dependencies {
     implementation(libs.vlcj)
     implementation(libs.coil.compose) // SingletonImageLoader (the screens use AsyncImage)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.okhttp) // HlsFallback, and the container's shared client
     // On Android these come with the platform; :core only compiles against them.
     implementation(libs.org.json)
     implementation(libs.kxml2)

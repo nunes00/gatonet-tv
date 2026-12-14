@@ -82,7 +82,7 @@ fun main() {
                 }
             },
         ) {
-            val player = rememberDesktopPlayer()
+            val player = rememberDesktopPlayer(container.okHttp)
             // The mouse's back button = Back, wherever the pointer is (seen before any child).
             Box(Modifier.fillMaxSize().pointerInput(Unit) {
                 awaitPointerEventScope {

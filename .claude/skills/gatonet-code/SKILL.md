@@ -99,6 +99,13 @@ behavior, change the reducer **and** `PlaybackReducerTest` (timers: `PlaybackSes
 - Same screens as the TV; only the host and the `desktopMain` actuals differ. **Mouse goes through
   `Modifier.mouseInput`** (expect/actual): a no-op on Android (returns `this`, no node), so the TV pays nothing.
   Don't add `clickable`/`pointerInput` for the mouse straight into shared screens.
+- **Mouse handlers that call local functions** (`clickAt`, `moveChannel`, `ok`) must be `@DontMemoize { … }`
+  lambdas, never `::localFun` or a plain lambda: the Compose compiler doesn't see what a local function captures,
+  memoizes the lambda and keeps calling it with the old state (seen on the M1: after a search a double click on the
+  guide watched channel 0 of the unfiltered list; `PreviewDoubleClickTest`). Keys don't suffer from it.
+- `TvTextField(keyboardOnFocus = false)` (the search): the inner field can't take focus until editing starts, and
+  it swallows a click on the text. `onMousePress` (observes the press, doesn't consume it) starts editing first;
+  keep it if you rework the field (`SearchFieldMouseTest`).
 - The guide stays one focusable node: a click maps to a row with `guideRowAt` (the layout's fixed geometry) and
   then does what the keys do (select, or watch when already selected). Change row/panel heights → update `GuideRowAtTest`.
 - Back on the desktop = `DesktopBack` (Escape and the mouse's back button); `PlatformBackHandler` registers on it,
@@ -106,6 +113,12 @@ behavior, change the reducer **and** `PlaybackReducerTest` (timers: `PlaybackSes
 - libVLC events come on its own threads: `VlcPlaybackEngine` posts them to the Swing EDT (the session's thread).
   Its error event has no reason: the reason comes from the error log (`VlcErrors`, pure + `VlcErrorsTest`), the
   desktop counterpart of `Media3Errors`.
+- libVLC keeps sending the previous channel's frames, log lines and end events for a moment after `load`:
+  callbacks are tagged with `generation` and frames wait for the new video output. Its error and "finished"
+  events often both fire for one failure: only the first per load counts (`endedFor`).
+- libVLC 3 gives up on an HLS master whose chosen variant is broken (ExoPlayer skips it): `HlsFallback` probes the
+  variants after an unreadable stream and the retry plays a working one directly. `:adaptive-logic` doesn't fix
+  it (libVLC still reads every variant while starting; measured ~1 in 3 failures with `highest`).
 - Desktop tests: `./gradlew :ui:desktopTest :desktop:test` (headless; `runComposeUiTest` + `performMouseInput`).
 
 ## When finishing a change

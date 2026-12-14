@@ -148,3 +148,15 @@ actual fun Modifier.mouseInput(
         }
     }
 }
+
+actual fun Modifier.onMousePress(onPress: () -> Unit): Modifier = composed {
+    val press by rememberUpdatedState(onPress)
+    pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (event.type == PointerEventType.Press) press() // not consumed: the click goes on
+            }
+        }
+    }
+}
