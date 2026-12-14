@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
-# Regenerates every GatoNet TV brand asset and copies the Android resources into the app.
+# Regenerates every GatoNet TV brand asset and copies the Android resources into the app and :ui.
 # Run from the project root:
 #   .claude/skills/gatonet-branding/scripts/sync_brand.sh          # SVG + XML + board, copy res
 #   .claude/skills/gatonet-branding/scripts/sync_brand.sh --png    # + PNG exports (needs Google Chrome)
 set -euo pipefail
 python3 branding/build_brand.py "$@"
 src=branding/android/res
-dst=app/src/main/res
-# Only the generated files: never touch other resources of the app.
+# Launcher assets (icon, banner) belong to the app; the drawings used on screens (brand_*) to the
+# shared :ui module's Android resources.
+app_res=app/src/main/res
+ui_res=ui/src/androidMain/res
+# Only the generated files: never touch other resources.
 ( cd "$src" && find . -type f -name '*.xml' ) | while read -r f; do
+  case "$(basename "$f")" in brand_*) dst=$ui_res ;; *) dst=$app_res ;; esac
   mkdir -p "$dst/$(dirname "$f")"
   if ! cmp -s "$src/$f" "$dst/$f"; then cp "$src/$f" "$dst/$f"; echo "updated: $dst/${f#./}"; fi
 done

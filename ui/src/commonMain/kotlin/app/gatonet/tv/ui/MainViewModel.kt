@@ -1,11 +1,7 @@
 package app.gatonet.tv.ui
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import app.gatonet.tv.GatoNetApp
 import app.gatonet.tv.core.data.EpgRepository
 import app.gatonet.tv.core.data.PlaylistRepository
 import app.gatonet.tv.core.data.RefreshResult
@@ -148,12 +144,5 @@ class MainViewModel(
         const val SUGGESTED_URL = "https://iptv-org.github.io/iptv/countries/br.m3u"
         /** Best coverage for the default playlist (175/399 channels) — see .claude/skills/gatonet-smoke-emulator/EPG_SOURCES.md. */
         const val DEFAULT_EPG_URL = "https://marcelinollima.github.io/tv-guia-br/guia.xml.gz"
-
-        val Factory = viewModelFactory {
-            initializer {
-                val container = (this[APPLICATION_KEY] as GatoNetApp).container
-                MainViewModel(container.settings, container.playlists, container.epg)
-            }
-        }
     }
 }

@@ -11,8 +11,11 @@ every UI decision must work with only ↑↓←→, OK and Back.
 ## Where things live
 
 `core/…` = module **`:core`** (`core/src/main/kotlin/app/gatonet/tv/`, plain Kotlin/JVM shared with the desktop app:
-**never import `android.*` there** — inject the platform piece instead, as `AppContainer` does). Everything else = `:app`
-(`app/src/main/java/app/gatonet/tv/`).
+**never import `android.*` there** — inject the platform piece instead, as `AppContainer` does). `ui/…` = module
+**`:ui`** (`ui/src/commonMain/kotlin/app/gatonet/tv/ui/`, Compose Multiplatform: every screen and the ViewModel; no
+`android.*` in `commonMain` — a platform piece goes behind an `expect` in `components/Platform.kt` with the Android
+`actual` in `androidMain`, or behind an interface like `VideoPlayer`). `:app` (`app/src/main/java/app/gatonet/tv/`) =
+the Android host: `MainActivity`, DI, ExoPlayer (`ui/player/Playback.kt`).
 
 | Layer | Package | Rule |
 |---|---|---|
@@ -21,8 +24,8 @@ every UI decision must work with only ↑↓←→, OK and Back.
 | Network | `core/network/` | Implements `TextFetcher` (interface) — repositories are tested with fakes |
 | Data | `core/data/` | `ChannelStore`/`EpgStore` (JSON, atomic write) + `PlaylistRepository`/`EpgRepository` |
 | Settings | `core/datastore/SettingsRepository.kt` | URLs + favorites (DataStore) |
-| DI | `AppContainer.kt` (singletons) → `MainViewModel.Factory` | Manual DI; Hilt/Room blocked by the toolchain (KSP × AGP 9.5) |
-| UI | `ui/<screen>/` (`guide`, `categories`, `settings`, `player`), `ui/components/` | `MainScreen.kt` only routes |
+| DI | `AppContainer.kt` (singletons) → the `MainViewModel` factory in `MainActivity` | Manual DI; Hilt/Room blocked by the toolchain (KSP × AGP 9.5) |
+| UI (`:ui`) | `ui/<screen>/` (`guide`, `categories`, `settings`, `player`), `ui/components/` | `MainScreen.kt` only routes; it gets the ViewModel and the `VideoPlayer` from the host |
 
 **Before putting logic in a composable, ask whether it can be tested.** Filters, grid math,
 retry decisions, zapping: all of that already lives in pure functions in `core/` or in the player reducer,

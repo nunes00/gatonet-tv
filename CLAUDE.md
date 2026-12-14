@@ -50,30 +50,41 @@ Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`)
   shared with the planned desktop app (every target is a JVM, so no KMP needed; becomes KMP only if iOS comes).
   Platform pieces are injected: the XML pull parser, the settings `DataStore`, the cache `File`s. `org.json` and
   `kxml2` are `compileOnly` (Android ships them in the platform; bundling them would duplicate platform classes).
-- **`:ui`** (`ui/src/`) — **Compose Multiplatform** library (Android + desktop JVM) that the screens are moving into
-  (step 3 of the desktop port). Today it holds the **UI strings** (Compose Resources), the **theme**
-  (`ui/shared/theme/Theme.kt`: `GatoNetTheme`, `GatoNetTheme.colors`, `GatoNetColors`) and the **`Text`/`Icon` facade**
-  (`ui/shared/components/Text.kt`, expect/actual): `androidMain` draws them with tv-material3 so the TV look and
-  performance stay as they are, `desktopMain` with plain foundation. Screens never import `androidx.tv.material3`
-  (the app doesn't even depend on it): colours via `GatoNetTheme.colors.x`, text via the shared `Text`.
-  Compose Multiplatform 1.9.3 on Android is plain androidx.compose (the app already resolves 1.10.3).
-- **`:app`** (`app/src/main/java/app/gatonet/tv/`) — Android TV: UI, player, DI, `LanguagePreference` (SharedPreferences).
+- **`:ui`** (`ui/src/`) — **Compose Multiplatform** library (Android + desktop JVM) with **every screen**, the
+  ViewModel, the theme and the UI strings. `commonMain` is the shared code; `androidMain` implements the platform
+  pieces with exactly what the TV used before (tv-material3, `BackHandler`, AVD ring, Android vector drawables), so
+  the TV look and performance stay as they are; `desktopMain` has its own (the desktop app fills them in, step 4).
+  Screens never import `androidx.tv.material3` (the app doesn't even depend on it). Compose Multiplatform 1.9.3 on
+  Android is plain androidx.compose (the app resolves 1.10.3; lifecycle, icons and Coil resolve to the same androidx
+  artifacts as before).
+- **`:app`** (`app/src/main/java/app/gatonet/tv/`) — Android TV host: player (ExoPlayer), DI, `LanguagePreference`.
+
+`:ui` files (`ui/src/commonMain/kotlin/app/gatonet/tv/ui/`, packages unchanged from when they lived in `:app`):
+- `MainScreen.kt` — host only: state (filters, focused channel, time cursor) + guide/Settings/fullscreen routing;
+  receives the `MainViewModel` and the `VideoPlayer` from the platform host
+- `MainViewModel.kt` — receives dependencies through the constructor (the app builds its factory); UI state
+- `guide/` — **main screen (concept F, no sidebar)**: `GuideScreen` (assembles everything), `GuideToolbar`
+  (search, Category, Favorites, icon-only Settings button, clock), `GuideList` (single list with a
+  2.5 h timeline per channel + the focused channel's panel as a fixed layer on the 3rd row),
+  `TimelineCanvas` (each timeline row drawn in a single node), `FloatingPreview` (PiP), `GuideNoticeBar` (EPG notice)
+- `components/` — `Controls` (button, `TvTextField`, logo, badge, divider), `Brand` (cat/wordmark/signature/brand message),
+  `UiLocale` (UI locale + `rememberDateFormat`), `Platform.kt` (**expect/actual**: `PlatformBackHandler`, `KeepScreenOn`,
+  UI locale, `brandPainter`, `LoadingRing`; `LocalAppVersion` provided by the host) · `categories/` (dialog picker) ·
+  `settings/SourcesForm.kt`
+- `player/` — `VideoPlayer` (interface the screens drive: status, play/retry/stop, `Surface`), `FullscreenPlayer`,
+  `PlaybackStatusOverlay`
+- `shared/theme/Theme.kt` — graphite theme: `GatoNetTheme`, `GatoNetTheme.colors` (accent `#2176E0`), `GatoNetColors`;
+  `shared/components/Text.kt` — the `Text`/`Icon` facade (tv-material3 on Android, foundation on the desktop)
+- `ui/src/androidMain/res/` — the screen drawables (`brand_*`, generated) and the loading ring AVD (`loading_ring*`)
 
 `:app` files:
 - `GatoNetApp.kt` — Application; owns the `AppContainer`; Coil uses the shared OkHttp
 - `AppContainer.kt` — **manual DI** (app singletons): OkHttp, settings, repositories; wires `:core` to Android
   (`filesDir`, the `settings` preferences DataStore, `Xml::newPullParser`)
-- `MainActivity.kt` — Compose host; `volumeControlStream = STREAM_MUSIC`
-- `ui/MainScreen.kt` — host only: state (filters, focused channel, time cursor) + guide/Settings/fullscreen routing
-- `ui/MainViewModel.kt` — receives dependencies through the constructor (`MainViewModel.Factory`); UI state
-- `ui/guide/` — **main screen (concept F, no sidebar)**: `GuideScreen` (assembles everything), `GuideToolbar`
-  (search, Category, Favorites, icon-only Settings button, clock), `GuideList` (single list with a
-  2.5 h timeline per channel + the focused channel's panel as a fixed layer on the 3rd row),
-  `TimelineCanvas` (each timeline row drawn in a single node), `FloatingPreview` (PiP), `GuideNoticeBar` (EPG notice)
-- `ui/components/` — `Controls` (button, `TvTextField`, logo, badge, divider), `Brand` (cat/wordmark/signature/brand message),
-  `UiLocale` (device locale + `rememberDateFormat`) · `ui/categories/` (dialog picker) · `ui/settings/SourcesForm.kt`
-- `ui/player/` — `Playback.kt` (`ExoPlaybackEngine` + `Media3Errors` → `PlaybackEngine`; `PlayerController` = thin wrapper
-  over the shared `PlaybackSession`; `PlayerSurface`) + `FullscreenPlayer.kt`
+- `MainActivity.kt` — Compose host: builds the `MainViewModel` (factory) and the player, provides the app version,
+  applies the in-app language; `volumeControlStream = STREAM_MUSIC`
+- `ui/player/Playback.kt` — `ExoPlaybackEngine` + `Media3Errors` → `PlaybackEngine`; `PlayerController` (the
+  `VideoPlayer` on Android: thin wrapper over the shared `PlaybackSession`) + `PlayerSurface` (Media3 `PlayerView`)
 `:core` packages:
 - `core/model/` — models + `ChannelQueries` (filters, favorites, categories, search — pure/testable)
 - `core/player/` — `PlaybackState.kt` (statuses, events, `RetryPolicy`, pure `PlaybackReducer`, `keepsCurrentStream`) and
@@ -150,7 +161,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - **Loading = spinning cat**: while loading/buffering the video shows the brand cat inside a spinning accent ring
   (no text; "Loading…" is its content description), transparent between them; reconnecting shows the same
   spinner with "Reconnecting (n/3)…" under it. Errors keep the text box (nothing is loading). The ring is a native
-  AnimatedVectorDrawable (`drawable/loading_ring*.xml`, spins on the RenderThread, 60 fps). On the GP520 any animation over
+  AnimatedVectorDrawable (`ui/src/androidMain/res/drawable/loading_ring*.xml`, spins on the RenderThread, 60 fps). On the GP520 any animation over
   the video costs ~16 ms per frame whatever thread drives it, so it renders many more frames while loading; chosen anyway
   because hands-on zapping showed no perceptible lag and it looked the smoothest (numbers in the `gatonet-deploy-gp520` skill).
 - **Visible playback errors**: "Reconnecting (n/3)…" during retries; a server that
@@ -231,7 +242,7 @@ Display name **GatoNet TV** (`app_name`; `applicationId` `app.gatonet.tv`). Iden
 (guide `branding/BRAND_GUIDE.md`, board `branding/brand_board.html`) — skill **`gatonet-branding`**.
 Adaptive icon (`mipmap-anydpi-v26/ic_launcher*.xml` + `drawable/ic_launcher_foreground.xml`), API < 26 fallback
 (`mipmap/ic_launcher*.xml`), `drawable/app_banner.xml` and the screen drawables (`brand_cat`, `brand_cat_expressive`,
-`brand_wordmark`) are **generated** by `branding/build_brand.py`; sync them with
+`brand_wordmark`, in `ui/src/androidMain/res/drawable/`) are **generated** by `branding/build_brand.py`; sync them with
 `.claude/skills/gatonet-branding/scripts/sync_brand.sh` and never hand-edit those XMLs. Icon/window background =
 `@color/ic_launcher_background` (#0E0E10). On the GP520, Google TV shows the **round icon** (the banner only in
 launchers like Projectivy). Changed the name/icon → bump `versionCode` (the launcher caches the name per version).

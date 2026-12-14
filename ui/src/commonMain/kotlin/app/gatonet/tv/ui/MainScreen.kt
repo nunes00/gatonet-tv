@@ -1,6 +1,5 @@
 package app.gatonet.tv.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +18,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import app.gatonet.tv.core.epg.GuideNotice
 import app.gatonet.tv.core.model.AppLanguage
 import app.gatonet.tv.core.model.ChannelQueries
@@ -28,13 +26,14 @@ import app.gatonet.tv.core.player.keepsScreenOn
 import app.gatonet.tv.ui.categories.CategoryPanel
 import app.gatonet.tv.ui.components.ExitDialog
 import app.gatonet.tv.ui.components.KeepScreenOn
+import app.gatonet.tv.ui.components.PlatformBackHandler
 import app.gatonet.tv.ui.components.rememberCurrentTimeMillis
 import app.gatonet.tv.ui.components.requestFocusAfterLayout
 import app.gatonet.tv.ui.guide.FloatingPreview
 import app.gatonet.tv.ui.guide.GuideFilters
 import app.gatonet.tv.ui.guide.GuideScreen
 import app.gatonet.tv.ui.player.FullscreenPlayer
-import app.gatonet.tv.ui.player.rememberPlayerController
+import app.gatonet.tv.ui.player.VideoPlayer
 import app.gatonet.tv.ui.settings.SourcesForm
 import app.gatonet.tv.ui.shared.resources.Res
 import app.gatonet.tv.ui.shared.resources.sources_title_first_run
@@ -58,7 +57,8 @@ fun MainScreen(
     onExitApp: () -> Unit,
     language: AppLanguage = AppLanguage.SYSTEM,
     onLanguageChange: (AppLanguage) -> Unit = {},
-    vm: MainViewModel = viewModel(factory = MainViewModel.Factory),
+    vm: MainViewModel,
+    controller: VideoPlayer,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val epg by vm.epg.collectAsStateWithLifecycle()
@@ -66,7 +66,6 @@ fun MainScreen(
     val saved by vm.savedUrls.collectAsStateWithLifecycle()
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val now = rememberCurrentTimeMillis() // advances every minute: now-line, progress, window
-    val controller = rememberPlayerController()
     val playbackStatus by controller.status.collectAsStateWithLifecycle()
     // Watching TV is "idle" for the system (no key presses): without this the screensaver starts mid-show.
     KeepScreenOn(enabled = playbackStatus.keepsScreenOn)
@@ -129,7 +128,7 @@ fun MainScreen(
     }
 
     // The fullscreen player registers its own BackHandler later, so it wins while visible.
-    BackHandler(enabled = fullscreen == null) {
+    PlatformBackHandler(enabled = fullscreen == null) {
         when {
             screen == Screen.SETTINGS -> screen = Screen.GUIDE
             guideHasFocus -> runCatching { searchFocus.requestFocus() }

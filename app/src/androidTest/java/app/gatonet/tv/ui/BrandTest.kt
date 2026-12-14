@@ -1,5 +1,6 @@
 package app.gatonet.tv.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -10,6 +11,7 @@ import app.gatonet.tv.BuildConfig
 import app.gatonet.tv.ui.components.BrandLockup
 import app.gatonet.tv.ui.components.BrandMessage
 import app.gatonet.tv.ui.components.BrandSignature
+import app.gatonet.tv.ui.components.LocalAppVersion
 import app.gatonet.tv.ui.shared.resources.Res
 import app.gatonet.tv.ui.shared.resources.app_name
 import app.gatonet.tv.ui.shared.resources.brand_signature
@@ -27,7 +29,12 @@ class BrandTest {
 
     @Test
     fun signatureShowsAppNameAndInstalledVersion() {
-        rule.setContent { GatoNetTheme { BrandSignature() } }
+        // The version comes from the host, as MainActivity provides it.
+        rule.setContent {
+            GatoNetTheme {
+                CompositionLocalProvider(LocalAppVersion provides BuildConfig.VERSION_NAME) { BrandSignature() }
+            }
+        }
         rule.onNodeWithText(str(Res.string.brand_signature, str(Res.string.app_name), BuildConfig.VERSION_NAME))
             .assertIsDisplayed()
     }

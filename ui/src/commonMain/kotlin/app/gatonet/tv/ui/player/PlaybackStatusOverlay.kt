@@ -1,8 +1,5 @@
 package app.gatonet.tv.ui.player
 
-import android.graphics.drawable.Animatable
-import android.view.View
-import android.widget.ImageView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,11 +23,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import app.gatonet.tv.R
 import app.gatonet.tv.core.player.FailureReason
 import app.gatonet.tv.core.player.PlaybackStatus
 import app.gatonet.tv.ui.components.BrandCat
+import app.gatonet.tv.ui.components.LoadingRing
 import app.gatonet.tv.ui.shared.components.Text
 import app.gatonet.tv.ui.shared.resources.Res
 import app.gatonet.tv.ui.shared.resources.playback_failed_network
@@ -125,7 +121,7 @@ const val PLAYBACK_SPINNER_TAG = "playback_spinner"
  * Loading: the cat inside a spinning accent ring, with the video showing between them; [caption]
  * (reconnecting) goes under it on a dark pill, readable over any video.
  *
- * The ring is a native AnimatedVectorDrawable (`drawable/loading_ring*.xml`) spinning on the
+ * On Android the ring is a native AnimatedVectorDrawable (`LoadingRing`) spinning on the
  * RenderThread at 60 fps. On the GP520 every frame over the video costs ~16 ms whatever drives it,
  * so while loading it renders many more frames than the old text did; kept because hands-on zapping
  * showed no perceptible lag and it looked the smoothest (numbers: `gatonet-deploy-gp520` skill).
@@ -135,7 +131,6 @@ const val PLAYBACK_SPINNER_TAG = "playback_spinner"
 private fun CatSpinner(compact: Boolean, modifier: Modifier, caption: String? = null) {
     val ring = if (compact) 53.dp else 125.dp
     val cat = if (compact) 34.dp else 82.dp
-    val ringRes = if (compact) R.drawable.loading_ring_small else R.drawable.loading_ring
     val label = stringResource(Res.string.playback_loading)
     Column(
         modifier = modifier.fillMaxSize(),
@@ -150,17 +145,7 @@ private fun CatSpinner(compact: Boolean, modifier: Modifier, caption: String? = 
                 .then(if (caption == null) Modifier.semantics { contentDescription = label } else Modifier),
             contentAlignment = Alignment.Center,
         ) {
-            AndroidView(
-                factory = { context ->
-                    ImageView(context).apply {
-                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                        setImageResource(ringRes)
-                        (drawable as? Animatable)?.start()
-                    }
-                },
-                onRelease = { view -> (view.drawable as? Animatable)?.stop() },
-                modifier = Modifier.fillMaxSize(),
-            )
+            LoadingRing(compact, Modifier.fillMaxSize())
             BrandCat(cat)
         }
         if (caption != null) {

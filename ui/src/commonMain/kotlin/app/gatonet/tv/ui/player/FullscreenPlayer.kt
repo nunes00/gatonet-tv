@@ -1,6 +1,5 @@
 package app.gatonet.tv.ui.player
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -43,6 +42,7 @@ import app.gatonet.tv.core.model.EpgProgramme
 import app.gatonet.tv.core.model.ParsedChannel
 import app.gatonet.tv.core.player.PlaybackStatus
 import app.gatonet.tv.ui.components.ChannelLogo
+import app.gatonet.tv.ui.components.PlatformBackHandler
 import app.gatonet.tv.ui.components.formatChannelNumber
 import app.gatonet.tv.ui.components.rememberCurrentTimeMillis
 import app.gatonet.tv.ui.components.rememberDateFormat
@@ -67,7 +67,7 @@ private const val OVERLAY_TIMEOUT_MS = 5_000L
  */
 @Composable
 fun FullscreenPlayer(
-    controller: PlayerController,
+    controller: VideoPlayer,
     channel: ParsedChannel,
     number: Int?,
     epg: EpgIndex,
@@ -89,7 +89,7 @@ fun FullscreenPlayer(
         }
     }
     LaunchedEffect(Unit) { focus.requestFocusAfterLayout() }
-    BackHandler(onBack = onExit)
+    PlatformBackHandler(onBack = onExit)
 
     Box(
         modifier = Modifier
@@ -118,7 +118,7 @@ fun FullscreenPlayer(
                 }
             },
     ) {
-        PlayerSurface(controller = controller, modifier = Modifier.fillMaxSize())
+        controller.Surface(Modifier.fillMaxSize())
         PlaybackStatusOverlay(status = status, showRetryHint = true)
         AnimatedVisibility(
             visible = overlayVisible,

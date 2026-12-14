@@ -42,14 +42,12 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.gatonet.tv.R
 import app.gatonet.tv.ui.shared.components.Icon
 import app.gatonet.tv.ui.shared.components.Text
 import app.gatonet.tv.ui.shared.theme.GatoNetColors
@@ -211,17 +209,4 @@ fun rememberCurrentTimeMillis(tickMs: Long = 60_000L): Long {
         }
     }
     return now
-}
-
-/**
- * Keeps the display on while [enabled] (FLAG_KEEP_SCREEN_ON through the host view), and releases it
- * when disabled or when this leaves the composition.
- */
-@Composable
-fun KeepScreenOn(enabled: Boolean) {
-    val view = androidx.compose.ui.platform.LocalView.current
-    androidx.compose.runtime.DisposableEffect(view, enabled) {
-        view.keepScreenOn = enabled
-        onDispose { view.keepScreenOn = false }
-    }
 }

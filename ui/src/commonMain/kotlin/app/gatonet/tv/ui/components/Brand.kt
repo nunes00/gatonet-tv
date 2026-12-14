@@ -15,14 +15,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.gatonet.tv.BuildConfig
-import app.gatonet.tv.R
 import app.gatonet.tv.ui.shared.components.Text
 import app.gatonet.tv.ui.shared.resources.Res
 import app.gatonet.tv.ui.shared.resources.app_name
@@ -38,7 +35,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun BrandCat(size: Dp, modifier: Modifier = Modifier, expressive: Boolean = false) {
     Image(
-        painter = painterResource(if (expressive) R.drawable.brand_cat_expressive else R.drawable.brand_cat),
+        painter = brandPainter(if (expressive) BrandArt.CatExpressive else BrandArt.Cat),
         contentDescription = null, // decorative: the app name is always next to it or in the window title
         modifier = modifier.size(size),
     )
@@ -51,7 +48,7 @@ fun BrandLockup(height: Dp, modifier: Modifier = Modifier) {
         BrandCat(height)
         Spacer(Modifier.width(height * 0.22f))
         Image(
-            painter = painterResource(R.drawable.brand_wordmark),
+            painter = brandPainter(BrandArt.Wordmark),
             contentDescription = stringResource(Res.string.app_name),
             modifier = Modifier.height(height * 0.42f),
         )
@@ -65,7 +62,7 @@ fun BrandSignature(modifier: Modifier = Modifier) {
         BrandCat(22.dp)
         Spacer(Modifier.width(8.dp))
         Text(
-            stringResource(Res.string.brand_signature, stringResource(Res.string.app_name), BuildConfig.VERSION_NAME),
+            stringResource(Res.string.brand_signature, stringResource(Res.string.app_name), LocalAppVersion.current),
             color = GatoNetColors.Muted,
             fontSize = 12.sp,
         )

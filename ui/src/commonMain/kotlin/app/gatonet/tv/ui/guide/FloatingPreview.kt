@@ -14,9 +14,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.gatonet.tv.ui.player.PlayerController
 import app.gatonet.tv.ui.player.PlaybackStatusOverlay
-import app.gatonet.tv.ui.player.PlayerSurface
+import app.gatonet.tv.ui.player.VideoPlayer
 
 private val PreviewShape = RoundedCornerShape(4.dp)
 
@@ -26,7 +25,7 @@ private val PreviewShape = RoundedCornerShape(4.dp)
  * [showVideo] is false while fullscreen owns the player surface.
  */
 @Composable
-fun FloatingPreview(controller: PlayerController, showVideo: Boolean, modifier: Modifier = Modifier) {
+fun FloatingPreview(controller: VideoPlayer, showVideo: Boolean, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(width = 224.dp, height = 126.dp)
@@ -36,7 +35,7 @@ fun FloatingPreview(controller: PlayerController, showVideo: Boolean, modifier: 
             .border(1.dp, Color.White.copy(alpha = 0.16f), PreviewShape),
     ) {
         if (showVideo) {
-            PlayerSurface(controller = controller, modifier = Modifier.fillMaxSize())
+            controller.Surface(Modifier.fillMaxSize())
             val status by controller.status.collectAsStateWithLifecycle()
             PlaybackStatusOverlay(status = status, compact = true)
         }

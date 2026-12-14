@@ -36,9 +36,14 @@ kotlin {
             implementation(compose.foundation)
             api(compose.ui)
             api(compose.components.resources) // stringResource(Res.string.…) for the app too
+            api(libs.jetbrains.lifecycle.viewmodel.compose) // MainViewModel; the app builds its factory
+            implementation(libs.jetbrains.lifecycle.runtime.compose)
+            implementation(libs.coil.compose) // channel logos
+            implementation(libs.jetbrains.material.icons.core) // Icons.Filled.*
         }
         androidMain.dependencies {
             implementation(libs.androidx.tv.material)
+            implementation(libs.androidx.activity.compose) // BackHandler
         }
     }
 }
