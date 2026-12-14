@@ -2,7 +2,8 @@
 """Summarizes Gradle test results per suite: total, failures and the useful part of the error.
 
 Usage (from the project root): python3 test_summary.py [unit|ui|all]   (default: all)
-  unit → app/build/test-results/testDebugUnitTest      (./gradlew :app:testDebugUnitTest)
+  unit → core/build/test-results/test                  (./gradlew :core:test)
+         app/build/test-results/testDebugUnitTest      (./gradlew :app:testDebugUnitTest)
   ui   → app/build/outputs/androidTest-results          (./gradlew :app:connectedDebugAndroidTest)
 Parses the XML properly (an instrumented file holds several <testsuite>; file names contain
 spaces and parentheses). Exits with code 1 if there are failures or no results.
@@ -12,8 +13,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 DIRS = {
-    "unit": Path("app/build/test-results/testDebugUnitTest"),
-    "ui": Path("app/build/outputs/androidTest-results"),
+    "unit": [Path("core/build/test-results/test"), Path("app/build/test-results/testDebugUnitTest")],
+    "ui": [Path("app/build/outputs/androidTest-results")],
 }
 NOISE = ("at androidx.", "at org.junit.", "at java.", "at android.", "at kotlin.", "at kotlinx.", "at jdk.")
 
@@ -25,8 +26,8 @@ def suites(root):
 def main(kind):
     kinds = ["unit", "ui"] if kind == "all" else [kind]
     total = failed = files = 0
-    for k in kinds:
-        d = DIRS[k]
+    for d in (d for k in kinds for d in DIRS[k]):
+        k = "unit" if d in DIRS["unit"] else "ui"
         xmls = sorted(d.rglob("TEST-*.xml")) if d.is_dir() else []
         print(f"== {k}: {d}" + ("" if xmls else "  (no results)"))
         for f in xmls:

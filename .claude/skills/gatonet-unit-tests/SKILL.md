@@ -12,16 +12,17 @@ leave to UI tests only what depends on Compose/focus.
 
 ```bash
 export JAVA_HOME=$(/usr/libexec/java_home -v 21) ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
-./gradlew :app:testDebugUnitTest -q
+./gradlew :core:test :app:testDebugUnitTest -q
 python3 .claude/skills/gatonet-unit-tests/scripts/test_summary.py unit
 ```
 
 The script lists each suite, the total and the failures with the relevant stack-trace excerpt (the HTML
-report in `app/build/reports/tests/` is slower to read). A single test: `--tests '*XmltvParserTest*'`.
+report in `core|app/build/reports/tests/` is slower to read). A single test: `--tests '*XmltvParserTest*'`.
 
 ## Where they live and what already exists
 
-`app/src/test/java/app/gatonet/tv/` mirrors the production package:
+`core/src/test/kotlin/app/gatonet/tv/core/` (the bulk: parsers, EPG, queries, caches, repositories) and
+`app/src/test/java/app/gatonet/tv/` (player: `PlaybackReducerTest`, `KeepsCurrentStreamTest`) mirror the production packages:
 `M3uParserTest`, `XmltvParserTest`, `EpgIndexTest`, `EpgLayoutTest`, `GuideTimelineTest`, `ChannelQueriesTest`,
 `EpgDownloaderTest`, `ChannelStoreTest`, `EpgStoreTest`, `RepositoriesTest` (refresh suite),
 `PlaybackReducerTest`. Read the nearest neighbor before creating a new one — the style is JUnit 4
@@ -35,9 +36,9 @@ real Brazilian playlist/guide the parsers must handle (accents, UTF-8). Comments
 The unit-test `android.jar` is a **stub** — calling Android APIs throws "Method ... not mocked".
 The project works around it without Robolectric:
 
-- **`org.json`** (caches): real dependency `testImplementation(libs.org.json)`.
+- **`org.json`** (caches): `:core` has it `compileOnly` + `testImplementation(libs.org.json)`.
 - **XmlPullParser** (XMLTV): pass the parser in the call — `XmltvParser.parse(xml) { KXmlParser() }`
-  (kxml2 is `testImplementation`). Never let the default `Xml.newPullParser()` run in a test.
+  (kxml2 is `testImplementation` of `:core`). The parser has no default: Android passes `Xml::newPullParser` in `AppContainer`.
 - **Media3 constants** (`PlaybackException.ERROR_CODE_*`) can be used: they are inlined.
 - If new logic needs `Context`/`Log`/`Uri`, that's a sign to extract it into a pure function
   that takes plain values — better than adding Robolectric.

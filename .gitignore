@@ -9,6 +9,7 @@
 .cxx
 local.properties
 /app/build/
+/core/build/
 /sdk-install.log
 *.log
 /emulator.log

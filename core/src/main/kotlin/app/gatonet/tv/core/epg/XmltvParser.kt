@@ -1,6 +1,5 @@
 package app.gatonet.tv.core.epg
 
-import android.util.Xml
 import app.gatonet.tv.core.model.EpgProgramme
 import org.xmlpull.v1.XmlPullParser
 import java.io.Reader
@@ -12,19 +11,19 @@ import java.util.TimeZone
 /**
  * Streaming XMLTV parser. Returns programmes grouped by channel id, each list sorted by start.
  *
- * The pull parser is injectable so the parser runs on the JVM in unit tests (kxml2);
- * on the device it defaults to the platform parser.
+ * The pull parser is injected: Android passes the platform's (`android.util.Xml::newPullParser`),
+ * the desktop app and the unit tests pass kxml2's (`::KXmlParser`).
  */
 object XmltvParser {
 
     fun parse(
         xml: String,
-        newParser: () -> XmlPullParser = ::platformParser,
+        newParser: () -> XmlPullParser,
     ): Map<String, List<EpgProgramme>> = parse(StringReader(xml), newParser)
 
     fun parse(
         reader: Reader,
-        newParser: () -> XmlPullParser = ::platformParser,
+        newParser: () -> XmlPullParser,
     ): Map<String, List<EpgProgramme>> {
         val parser = newParser()
         parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
@@ -73,8 +72,6 @@ object XmltvParser {
         }
         return result.mapValues { (_, list) -> list.sortedBy { it.startUtc } }
     }
-
-    private fun platformParser(): XmlPullParser = Xml.newPullParser()
 }
 
 /**

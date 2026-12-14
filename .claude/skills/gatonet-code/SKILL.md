@@ -8,7 +8,11 @@ description: Architecture, conventions and code pitfalls of GatoNet TV (Android 
 **Android TV, remote-first, local-first** app (no backend). Everything is navigated with the D-pad;
 every UI decision must work with only ↑↓←→, OK and Back.
 
-## Where things live (`app/src/main/java/app/gatonet/tv/`)
+## Where things live
+
+`core/…` = module **`:core`** (`core/src/main/kotlin/app/gatonet/tv/`, plain Kotlin/JVM shared with the desktop app:
+**never import `android.*` there** — inject the platform piece instead, as `AppContainer` does). Everything else = `:app`
+(`app/src/main/java/app/gatonet/tv/`).
 
 | Layer | Package | Rule |
 |---|---|---|
