@@ -23,7 +23,7 @@ android {
         applicationId = "app.gatonet.tv"
         minSdk = 23
         targetSdk = 36
-        versionCode = 3
+        versionCode = 4
         versionName = providers.gradleProperty("gatonet.version").get() // gradle.properties
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
