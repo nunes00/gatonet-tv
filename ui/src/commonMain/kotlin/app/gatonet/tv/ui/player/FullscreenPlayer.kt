@@ -44,6 +44,7 @@ import app.gatonet.tv.core.player.PlaybackStatus
 import app.gatonet.tv.ui.components.ChannelLogo
 import app.gatonet.tv.ui.components.PlatformBackHandler
 import app.gatonet.tv.ui.components.formatChannelNumber
+import app.gatonet.tv.ui.components.mouseInput
 import app.gatonet.tv.ui.components.rememberCurrentTimeMillis
 import app.gatonet.tv.ui.components.rememberDateFormat
 import app.gatonet.tv.ui.components.requestFocusAfterLayout
@@ -89,6 +90,18 @@ fun FullscreenPlayer(
         }
     }
     LaunchedEffect(Unit) { focus.requestFocusAfterLayout() }
+
+    // OK: retry after a failure, else toggle the info bar.
+    fun ok() {
+        if (status is PlaybackStatus.Failed) {
+            controller.retry()
+            interactions++
+        } else if (overlayVisible) {
+            overlayVisible = false
+        } else {
+            interactions++
+        }
+    }
     PlatformBackHandler(onBack = onExit)
 
     Box(
@@ -97,22 +110,18 @@ fun FullscreenPlayer(
             .background(Color.Black)
             .focusRequester(focus)
             .focusable()
+            // Mouse (desktop): a click is OK, a double click leaves, the wheel zaps.
+            .mouseInput(
+                onClick = { ok() },
+                onDoubleClick = { onExit() },
+                onWheel = { notches -> onZap(notches) },
+            )
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
                 when (event.key) {
                     Key.DirectionUp, Key.ChannelDown -> { onZap(-1); true }
                     Key.DirectionDown, Key.ChannelUp -> { onZap(+1); true }
-                    Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
-                        if (status is PlaybackStatus.Failed) {
-                            controller.retry()
-                            interactions++
-                        } else if (overlayVisible) {
-                            overlayVisible = false
-                        } else {
-                            interactions++
-                        }
-                        true
-                    }
+                    Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> { ok(); true }
                     Key.DirectionLeft, Key.DirectionRight -> { interactions++; true }
                     else -> false
                 }

@@ -1,0 +1,49 @@
+# Builds and tests every module: the Android TV app on Linux, and the desktop app on each
+# desktop target we plan to ship (the shared :ui screens are compiled and tested on all of them).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android TV
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests and debug APK
+        run: ./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug --console=plain
+
+  desktop:
+    name: Desktop ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux x64, os: ubuntu-latest }
+          - { name: Windows x64, os: windows-latest }
+          - { name: macOS arm64, os: macos-latest }
+          - { name: macOS Intel x64, os: macos-15-intel }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      # The tests need no libVLC: the engine's error mapping is pure, the UI tests run offscreen.
+      - name: Tests and app jar
+        run: ./gradlew :ui:desktopTest :desktop:test :desktop:jar --console=plain

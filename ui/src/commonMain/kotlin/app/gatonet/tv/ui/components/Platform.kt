@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.painter.Painter
 import java.util.Locale
 
@@ -32,6 +33,19 @@ internal expect fun brandPainter(art: BrandArt): Painter
 /** The spinning accent ring of the loading state (the cat is drawn on top of it). */
 @Composable
 internal expect fun LoadingRing(compact: Boolean, modifier: Modifier)
+
+/**
+ * Mouse input on a surface (desktop): [onClick] / [onSecondaryClick] at a position, [onDoubleClick]
+ * (after the second click's [onClick]) and [onWheel] in whole notches (+1 = towards the user / down).
+ * Events it handles don't reach clickables below it. Android: nothing (the TV only has the remote),
+ * so the modifier costs nothing there.
+ */
+expect fun Modifier.mouseInput(
+    onClick: (Offset) -> Unit,
+    onSecondaryClick: (Offset) -> Unit = {},
+    onDoubleClick: ((Offset) -> Unit)? = null,
+    onWheel: (Int) -> Unit = {},
+): Modifier
 
 /** The app's version name, shown in the Settings signature; provided by the app's host. */
 val LocalAppVersion = staticCompositionLocalOf { "" }

@@ -39,12 +39,12 @@
     <string name="guide_epg_loading">Loading guide (EPG)…</string>
 
     <!-- Errors -->
-    <string name="error_playlist_title">Couldn\'t load the playlist</string>
+    <string name="error_playlist_title">Couldn't load the playlist</string>
     <string name="error_playlist_empty">The playlist has no channels.</string>
     <string name="error_unknown">Unknown error</string>
 
     <!-- Guide (EPG) notice under the top bar, shown only while no channel has a schedule (GuideNotice) -->
-    <string name="epg_failed">Couldn\'t load the guide (%1$s). Check the EPG URL in Settings.</string>
+    <string name="epg_failed">Couldn't load the guide (%1$s). Check the EPG URL in Settings.</string>
     <string name="epg_failed_empty">The guide has no schedule. Check the EPG URL in Settings.</string>
     <string name="epg_no_match">No channel in the list has a guide in this source.</string>
 
@@ -72,7 +72,7 @@
     <!-- Playback -->
     <string name="playback_loading">Loading…</string>
     <string name="playback_retrying">Reconnecting (%1$d/%2$d)…</string>
-    <string name="playback_failed_title">Couldn\'t play this channel</string>
+    <string name="playback_failed_title">Couldn't play this channel</string>
     <string name="playback_failed_network">No connection to the stream. Check your internet or try again later.</string>
     <string name="playback_failed_unavailable">Channel unavailable right now: the server refused the stream.</string>
     <string name="playback_failed_source">The stream answered, but the content is invalid.</string>

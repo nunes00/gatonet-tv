@@ -20,6 +20,8 @@ media3 = "1.11.0"
 junit = "4.13.2"
 orgJson = "20240303"
 kxml2 = "2.3.0"
+# libVLC bindings for the desktop player (libVLC 3.x; see the desktop spike).
+vlcj = "4.12.1"
 androidxTestExtJunit = "1.2.1"
 androidxTestRunner = "1.6.2"
 
@@ -56,6 +58,8 @@ androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-te
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExtJunit" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
+vlcj = { group = "uk.co.caprica", name = "vlcj", version.ref = "vlcj" }
+kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "coroutines" }
 kxml2 = { group = "net.sf.kxml", name = "kxml2", version.ref = "kxml2" }
 
 [plugins]

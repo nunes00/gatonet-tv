@@ -13,6 +13,7 @@ leave to UI tests only what depends on Compose/focus.
 ```bash
 export JAVA_HOME=$(/usr/libexec/java_home -v 21) ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 ./gradlew :core:test :app:testDebugUnitTest -q
+./gradlew :ui:desktopTest :desktop:test -q      # desktop: headless JVM, no device and no libVLC needed
 python3 .claude/skills/gatonet-unit-tests/scripts/test_summary.py unit
 ```
 
@@ -22,7 +23,9 @@ report in `core|app/build/reports/tests/` is slower to read). A single test: `--
 ## Where they live and what already exists
 
 `core/src/test/kotlin/app/gatonet/tv/core/` (the bulk: parsers, EPG, queries, caches, repositories, player logic) and
-`app/src/test/java/app/gatonet/tv/` (Android-only: `Media3ErrorsTest`) mirror the production packages:
+`app/src/test/java/app/gatonet/tv/` (Android-only: `Media3ErrorsTest`), `desktop/src/test/kotlin/` (`DataDirsTest`,
+`VlcErrorsTest`) and `ui/src/desktopTest/kotlin/` (`MouseInputTest` via `runComposeUiTest` + `performMouseInput`,
+`GuideRowAtTest`) mirror the production packages:
 `M3uParserTest`, `XmltvParserTest`, `EpgIndexTest`, `EpgLayoutTest`, `GuideTimelineTest`, `ChannelQueriesTest`,
 `EpgDownloaderTest`, `ChannelStoreTest`, `EpgStoreTest`, `RepositoriesTest` (refresh suite),
 `PlaybackReducerTest`, `PlaybackSessionTest` (timers on virtual time: `runTest` + `backgroundScope`, a fake `PlaybackEngine`).

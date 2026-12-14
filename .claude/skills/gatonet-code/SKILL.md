@@ -37,6 +37,7 @@ because that buys cheap unit tests. Composables only draw state and forward even
   `ui/src/commonMain/composeResources/values/strings.xml` is **English**; translations live in
   `composeResources/values-<locale>/` (today `values-pt/`). Every new string goes into **all** locales in the same change.
   Read with `stringResource(Res.string.x)` from `org.jetbrains.compose.resources` (not `androidx.compose.ui.res`).
+  Plain apostrophes (`Couldn't`): Compose Resources don't unescape `\'` (it shows on screen).
 - **No `androidx.tv.material3` in screens.** Colours: `GatoNetTheme.colors.primary` (not `MaterialTheme.colorScheme`);
   text and icons: `Text`/`Icon` from `app.gatonet.tv.ui.shared.components` (tv-material3 on Android, foundation on
   the desktop). Need another parameter? Add it to the `expect` and both `actual`s in `:ui`.
@@ -93,9 +94,24 @@ The screen stays on only with active video (`KeepScreenOn(status.keepsScreenOn)`
 without it the TV screensaver kicks in mid-show (the user doesn't press keys). To change error/retry
 behavior, change the reducer **and** `PlaybackReducerTest` (timers: `PlaybackSessionTest`); engines must stay dumb.
 
+## Desktop (`:desktop`, Compose Desktop + vlcj)
+
+- Same screens as the TV; only the host and the `desktopMain` actuals differ. **Mouse goes through
+  `Modifier.mouseInput`** (expect/actual): a no-op on Android (returns `this`, no node), so the TV pays nothing.
+  Don't add `clickable`/`pointerInput` for the mouse straight into shared screens.
+- The guide stays one focusable node: a click maps to a row with `guideRowAt` (the layout's fixed geometry) and
+  then does what the keys do (select, or watch when already selected). Change row/panel heights → update `GuideRowAtTest`.
+- Back on the desktop = `DesktopBack` (Escape and the mouse's back button); `PlatformBackHandler` registers on it,
+  last enabled entry wins, like Android's `BackHandler`.
+- libVLC events come on its own threads: `VlcPlaybackEngine` posts them to the Swing EDT (the session's thread).
+  Its error event has no reason: the reason comes from the error log (`VlcErrors`, pure + `VlcErrorsTest`), the
+  desktop counterpart of `Media3Errors`.
+- Desktop tests: `./gradlew :ui:desktopTest :desktop:test` (headless; `runComposeUiTest` + `performMouseInput`).
+
 ## When finishing a change
 
-1. `./gradlew :app:assembleDebug` (deprecation warnings break the build).
+1. `./gradlew :app:assembleDebug` (deprecation warnings break the build); touched `:ui` or `:desktop` → also
+   `./gradlew :ui:desktopTest :desktop:test` (CI runs them on 4 OSes).
 2. Unit tests → skill **gatonet-unit-tests**; if you touched UI/focus → **gatonet-ui-tests**.
 3. Visible change → **gatonet-smoke-emulator** (real screenshot, not just a test).
 4. Update `CLAUDE.md` if architecture, features or limitations changed.
