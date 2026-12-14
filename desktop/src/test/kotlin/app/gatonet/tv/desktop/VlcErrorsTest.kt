@@ -19,10 +19,17 @@ class VlcErrorsTest {
         assertEquals(FailureReason.NETWORK, VlcErrors.classify("HTTP 503 error"))
     }
 
+    // Seen on the M1 (2026-12-14): an HLS channel logged this, then played fine when tuned again.
     @Test
-    fun unreadableSegmentsAreUnsupported() {
-        assertEquals(FailureReason.UNSUPPORTED, VlcErrors.classify("Failed to create demuxer 0x0 Unknown"))
-        assertEquals(FailureReason.UNSUPPORTED, VlcErrors.classify("no suitable demux module for `file/://x'"))
+    fun unreadableSegmentsAreRetryable() {
+        assertEquals(FailureReason.SOURCE, VlcErrors.classify("Failed to create demuxer 0x0 Unknown"))
+        assertEquals(FailureReason.SOURCE, VlcErrors.classify("no suitable demux module for `file/://x'"))
+    }
+
+    @Test
+    fun missingDecoderIsUnsupported() {
+        assertEquals(FailureReason.UNSUPPORTED, VlcErrors.classify("could not identify codec"))
+        assertEquals(FailureReason.UNSUPPORTED, VlcErrors.classify("no suitable decoder module for fourcc `hevc'"))
     }
 
     @Test

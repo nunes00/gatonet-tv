@@ -47,5 +47,11 @@ expect fun Modifier.mouseInput(
     onWheel: (Int) -> Unit = {},
 ): Modifier
 
+/**
+ * Runs [onPress] when a mouse button goes down on this element (desktop), before its children see
+ * the press, without consuming it: the children still handle the click. Android: nothing.
+ */
+expect fun Modifier.onMousePress(onPress: () -> Unit): Modifier
+
 /** The app's version name, shown in the Settings signature; provided by the app's host. */
 val LocalAppVersion = staticCompositionLocalOf { "" }

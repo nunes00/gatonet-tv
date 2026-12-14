@@ -66,7 +66,10 @@ Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`)
   `%APPDATA%\GatoNet TV`, `$XDG_DATA_HOME/gatonet-tv`), `LanguageFile` (in-app language), `DesktopScreenAwake`
   (`caffeinate` / `SetThreadExecutionState` / `xdg-screensaver`), `player/VlcPlaybackEngine` (vlcj 4 + libVLC 3:
   callback surface → Skia bitmap in a Compose `Canvas`; the error reason comes from libVLC's error log via the pure
-  `VlcErrors`: HTTP 4xx → `UNAVAILABLE`, unreadable segments → `UNSUPPORTED`) and `player/DesktopPlayer` (the
+  `VlcErrors`: HTTP 4xx → `UNAVAILABLE`, no decoder → `UNSUPPORTED`, unreadable data → `SOURCE`, retried), `player/HlsFallback`
+  (libVLC 3 doesn't skip a broken HLS variant like ExoPlayer: after an unreadable stream it probes one segment per
+  variant and the retry plays a working variant's playlist directly), stale callbacks of the previous channel
+  dropped by `generation`, and `player/DesktopPlayer` (the
   `VideoPlayer` on the desktop, over the shared `PlaybackSession`). libVLC is found on the system for now (embedding
   it in the installers is step 5).
 
@@ -80,7 +83,7 @@ Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`)
   `TimelineCanvas` (each timeline row drawn in a single node), `FloatingPreview` (PiP), `GuideNoticeBar` (EPG notice)
 - `components/` — `Controls` (button, `TvTextField`, logo, badge, divider), `Brand` (cat/wordmark/signature/brand message),
   `UiLocale` (UI locale + `rememberDateFormat`), `Platform.kt` (**expect/actual**: `PlatformBackHandler`, `KeepScreenOn`,
-  UI locale, `brandPainter`, `LoadingRing`, `Modifier.mouseInput` — a no-op on Android, so the TV pays nothing;
+  UI locale, `brandPainter`, `LoadingRing`, `Modifier.mouseInput` / `onMousePress` — no-ops on Android, so the TV pays nothing;
   `LocalAppVersion` provided by the host) · `categories/` (dialog picker) ·
   `settings/SourcesForm.kt`
 - `player/` — `VideoPlayer` (interface the screens drive: status, play/retry/stop, `Surface`), `FullscreenPlayer`,
@@ -218,8 +221,9 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
   zapping/guide in `ChannelQueriesTest` and `GuideTimelineTest`, `AppLanguageTest`, `GuideNoticeTest`, `KeepsCurrentStreamTest`, `Media3ErrorsTest`: **116 in total** — 114 in `:core`
   (`core/src/test/kotlin`, run with `:core:test`) and 2 in `:app` (`Media3ErrorsTest`, `:app:testDebugUnitTest`).
   `org.json` and `kxml2` are `testImplementation` of `:core`.
-- Desktop (JVM, headless, 17): `:ui:desktopTest` (`MouseInputTest` with real pointer events, `GuideRowAtTest`) and
-  `:desktop:test` (`DataDirsTest`, `VlcErrorsTest`).
+- Desktop (JVM, headless, 26): `:ui:desktopTest` (`MouseInputTest` with real pointer events, `GuideRowAtTest`,
+  `SearchFieldMouseTest`, `PreviewDoubleClickTest`) and
+  `:desktop:test` (`DataDirsTest`, `VlcErrorsTest`, `HlsPlaylistTest`).
 - **CI** (`.github/workflows/ci.yml`, push to `main` and PRs): Android unit tests + debug APK on Linux; desktop tests +
   jar on Linux x64, Windows x64, macOS arm64 and macOS Intel.
 - Instrumented (Compose UI, 20 — includes `GuideListTest`, `BrandTest`, `LanguagePickerTest` and `GuideNoticeBarTest`): `./gradlew :app:connectedDebugAndroidTest` with the emulator up.
@@ -240,7 +244,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - **Desktop app (`:desktop`, 2026-12-14)**: runs on the M1 with the TV screens, real EPG, logos, libVLC playback
   (preview + fullscreen, zapping, Back keeps the stream), screen kept awake during video, typed playback errors.
   Mouse: click a row = select it, click the selected row = watch (so a double click watches), right click = favorite,
-  wheel = ▲/▼; in fullscreen click = OK, double click = Back, wheel = zap; the mouse's back button = Back.
+  wheel = ▲/▼, double click on the preview video = fullscreen; in fullscreen click = OK, double click = Back, wheel = zap; the mouse's back button = Back.
   Not yet: installers with libVLC embedded (step 5; formats still to decide), Windows/Linux/Intel only
   checked by CI (build + tests, no manual run), phone UI (optional step 6). Spike numbers (vlcj callback surface,
   1080p30 without drops, ~45% of one core on Apple Silicon) on the branch `spike/desktop-player` (not merged on purpose).

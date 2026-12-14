@@ -10,12 +10,20 @@ import app.gatonet.tv.core.player.FailureReason
 object VlcErrors {
     private val httpStatus = Regex("""\bHTTP (\d{3})\b""")
 
+    /**
+     * No decoder for the codec: retrying will not help. (A demuxer that can't be created is not this:
+     * HLS logs it when a segment comes back empty or cut, which a retry fixes; see [unreadable].)
+     */
     private val unsupported = listOf(
-        "failed to create demuxer", // HLS segments in a format libVLC 3 can't read
-        "no suitable demux module",
         "could not identify codec",
         "cannot find a decoder",
         "no suitable decoder module",
+    )
+
+    /** The data that arrived could not be read: often a cut or empty segment, so worth retrying. */
+    private val unreadable = listOf(
+        "failed to create demuxer",
+        "no suitable demux module",
     )
 
     /** The failure an error log line points to, or null when it says nothing useful. */
@@ -25,6 +33,10 @@ object VlcErrors {
             val code = match.groupValues[1].toInt()
             return if (code in 400..499) FailureReason.UNAVAILABLE else FailureReason.NETWORK
         }
-        return if (unsupported.any { it in text }) FailureReason.UNSUPPORTED else null
+        return when {
+            unsupported.any { it in text } -> FailureReason.UNSUPPORTED
+            unreadable.any { it in text } -> FailureReason.SOURCE
+            else -> null
+        }
     }
 }

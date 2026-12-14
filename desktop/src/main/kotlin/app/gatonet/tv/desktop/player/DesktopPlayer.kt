@@ -23,6 +23,7 @@ import app.gatonet.tv.core.player.PlaybackStatus
 import app.gatonet.tv.ui.player.VideoPlayer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
+import okhttp3.OkHttpClient
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
@@ -47,9 +48,9 @@ class DesktopPlayer(private val engine: VlcPlaybackEngine, scope: CoroutineScope
 }
 
 @Composable
-fun rememberDesktopPlayer(): DesktopPlayer {
+fun rememberDesktopPlayer(http: OkHttpClient): DesktopPlayer {
     val scope = rememberCoroutineScope()
-    val player = remember { DesktopPlayer(VlcPlaybackEngine(), scope) }
+    val player = remember { DesktopPlayer(VlcPlaybackEngine(http), scope) }
     DisposableEffect(player) { onDispose { player.release() } }
     return player
 }

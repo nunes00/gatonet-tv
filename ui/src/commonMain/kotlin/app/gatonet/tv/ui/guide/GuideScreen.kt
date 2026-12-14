@@ -21,6 +21,7 @@ import app.gatonet.tv.ui.ChannelsUiState
 import app.gatonet.tv.ui.LoadError
 import app.gatonet.tv.ui.components.BrandMessage
 import app.gatonet.tv.ui.components.PrimaryButton
+import app.gatonet.tv.ui.components.mouseInput
 import app.gatonet.tv.ui.shared.components.Text
 import app.gatonet.tv.ui.shared.resources.Res
 import app.gatonet.tv.ui.shared.resources.action_retry
@@ -131,7 +132,19 @@ fun GuideScreen(
                         }
                         BrandMessage(title = stringResource(title), detail = stringResource(detail))
                     } else {
-                        Box(Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 24.dp)) { preview() }
+                        // Mouse (desktop): a double click on the video opens it fullscreen, like OK; a single
+                        // click only gives the keys back to the guide (the row behind it doesn't react).
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(end = 28.dp, bottom = 24.dp)
+                                .mouseInput(
+                                    onClick = { runCatching { guideFocus.requestFocus() } },
+                                    onDoubleClick = {
+                                        channels.getOrNull(focusedIndex.coerceIn(0, channels.size - 1))?.let(onWatch)
+                                    },
+                                ),
+                        ) { preview() }
                     }
                 }
             }

@@ -70,3 +70,5 @@ actual fun Modifier.mouseInput(
     onDoubleClick: ((Offset) -> Unit)?,
     onWheel: (Int) -> Unit,
 ): Modifier = this
+
+actual fun Modifier.onMousePress(onPress: () -> Unit): Modifier = this

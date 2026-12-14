@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DontMemoize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -112,7 +113,7 @@ fun FullscreenPlayer(
             .focusable()
             // Mouse (desktop): a click is OK, a double click leaves, the wheel zaps.
             .mouseInput(
-                onClick = { ok() },
+                onClick = @DontMemoize { ok() }, // calls a local function: see GuideList
                 onDoubleClick = { onExit() },
                 onWheel = { notches -> onZap(notches) },
             )
