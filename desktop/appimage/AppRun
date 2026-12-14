@@ -1,0 +1,4 @@
+#!/bin/sh
+# AppImage entry point: the AppDir is jpackage's Linux app folder (see .github/workflows/release.yml).
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "$HERE/bin/GatoNet TV" "$@"

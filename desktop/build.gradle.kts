@@ -35,17 +35,52 @@ dependencies {
     testImplementation(libs.junit)
 }
 
+// Installer metadata version. jpackage wants MAJOR ≥ 1 (macOS) and Windows upgrades need it to keep
+// growing, while the app is 0.x: MAJOR + 1 keeps both (0.2.0 → 1.2.0, a future 1.0.0 → 2.0.0).
+// The app itself shows gatonet.version.
+fun installerVersion(version: String): String {
+    val (major, minor, patch) = version.split('.').map { it.toInt() }
+    return "${major + 1}.$minor.$patch"
+}
+
 compose.desktop {
     application {
         mainClass = "app.gatonet.tv.desktop.MainKt"
         val version = providers.gradleProperty("gatonet.version").get() // gradle.properties, shared with Android
         jvmArgs += listOf("-Xmx512m", "-Dgatonet.version=$version")
         nativeDistributions {
-            // Formats and the embedded libVLC are step 5 (packaging); these let `run` work today.
+            // One installer per OS and architecture, each built on that OS (CI: .github/workflows/release.yml).
+            // AppImage = jpackage's app folder; the release workflow turns it into a .AppImage file.
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.AppImage)
             packageName = "GatoNet TV"
-            // Installers need MAJOR ≥ 1 on macOS: settled with the packaging (step 5).
-            packageVersion = "1.0.0"
+            packageVersion = installerVersion(version)
+            description = "IPTV player"
+            vendor = "GatoNet"
+            copyright = "GatoNet TV. libVLC: VideoLAN (LGPL-2.1+); see vlc-licenses."
+            // libVLC + plugins, prepared per OS/arch by desktop/vlc/prepare_vlc.sh (empty = system VLC).
+            appResourcesRootDir.set(layout.buildDirectory.dir("vlc-resources"))
+            // The JDK modules the trimmed runtime needs: what `./gradlew :desktop:suggestRuntimeModules` lists.
+            modules("java.instrument", "jdk.unsupported")
+            macOS {
+                bundleID = "app.gatonet.tv"
+                dockName = "GatoNet TV"
+                iconFile.set(project.file("icons/gatonet.icns"))
+            }
+            windows {
+                iconFile.set(project.file("icons/gatonet.ico"))
+                menuGroup = "GatoNet TV"
+                shortcut = true
+                dirChooser = true
+                perUserInstall = true // no administrator needed
+                // Fixed forever: lets a new MSI upgrade the installed one.
+                upgradeUuid = "ecaf4127-ea7a-43e8-840b-98144e234906"
+            }
+            linux {
+                iconFile.set(project.file("icons/gatonet.png"))
+                packageName = "gatonet-tv"
+                menuGroup = "AudioVideo"
+                shortcut = true
+            }
         }
     }
 }

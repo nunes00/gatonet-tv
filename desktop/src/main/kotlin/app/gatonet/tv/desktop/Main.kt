@@ -24,6 +24,7 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import app.gatonet.tv.core.model.AppLanguage
+import app.gatonet.tv.desktop.player.VlcCheck
 import app.gatonet.tv.desktop.player.rememberDesktopPlayer
 import app.gatonet.tv.ui.MainScreen
 import app.gatonet.tv.ui.MainViewModel
@@ -36,6 +37,7 @@ import coil3.SingletonImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import java.util.Locale
+import kotlin.system.exitProcess
 
 /** The OS language, captured before the in-app choice overrides the JVM default. */
 private val systemLocale: Locale = Locale.getDefault()
@@ -44,7 +46,8 @@ private val systemLocale: Locale = Locale.getDefault()
 private fun applyLanguage(language: AppLanguage) = Locale.setDefault(language.locale ?: systemLocale)
 
 @OptIn(ExperimentalComposeUiApi::class) // PointerEvent.button (the mouse back button)
-fun main() {
+fun main(args: Array<String>) {
+    if ("--check-vlc" in args) exitProcess(VlcCheck.run())
     val container = DesktopContainer()
     applyLanguage(container.language.get())
     // Channel logos on the shared OkHttp, as on Android.

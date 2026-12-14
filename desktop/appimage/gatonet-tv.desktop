@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=GatoNet TV
+Comment=IPTV player
+Exec=gatonet-tv
+Icon=gatonet-tv
+Categories=AudioVideo;Video;Player;TV;
+Terminal=false
