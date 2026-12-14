@@ -1,5 +1,27 @@
 package app.gatonet.tv.ui.guide
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.gatonet.tv.core.epg.GuideNotice
+import app.gatonet.tv.core.model.EpgIndex
+import app.gatonet.tv.core.model.NumberedChannel
+import app.gatonet.tv.ui.ChannelsUiState
+import app.gatonet.tv.ui.LoadError
+import app.gatonet.tv.ui.components.BrandMessage
+import app.gatonet.tv.ui.components.PrimaryButton
+import app.gatonet.tv.ui.shared.components.Text
 import app.gatonet.tv.ui.shared.resources.Res
 import app.gatonet.tv.ui.shared.resources.action_retry
 import app.gatonet.tv.ui.shared.resources.category_empty
@@ -14,31 +36,9 @@ import app.gatonet.tv.ui.shared.resources.favorites_empty_detail
 import app.gatonet.tv.ui.shared.resources.favorites_hint
 import app.gatonet.tv.ui.shared.resources.search_empty
 import app.gatonet.tv.ui.shared.resources.search_empty_detail
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
+import app.gatonet.tv.ui.shared.theme.GatoNetColors
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
-import app.gatonet.tv.core.epg.GuideNotice
-import app.gatonet.tv.core.model.EpgIndex
-import app.gatonet.tv.core.model.NumberedChannel
-import app.gatonet.tv.ui.ChannelsUiState
-import app.gatonet.tv.ui.LoadError
-import app.gatonet.tv.ui.components.BrandMessage
-import app.gatonet.tv.ui.components.PrimaryButton
-import app.gatonet.tv.ui.theme.GatoNetColors
 
 /** Filters typed or picked in the top bar. */
 data class GuideFilters(val query: String = "", val category: String? = null, val favoritesOnly: Boolean = false) {
@@ -148,7 +148,7 @@ private fun ErrorBlock(error: LoadError, onReload: () -> Unit) {
     Column(Modifier.padding(horizontal = 28.dp, vertical = 24.dp)) {
         Text(
             stringResource(Res.string.error_playlist_title),
-            color = MaterialTheme.colorScheme.onBackground,
+            color = GatoNetTheme.colors.onBackground,
             fontSize = 16.sp,
             fontWeight = FontWeight.Medium,
         )

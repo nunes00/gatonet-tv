@@ -11,7 +11,7 @@ import androidx.core.os.ConfigurationCompat
 import app.gatonet.tv.core.datastore.LanguagePreference
 import app.gatonet.tv.core.model.AppLanguage
 import app.gatonet.tv.ui.MainScreen
-import app.gatonet.tv.ui.theme.GatoNetTheme
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {

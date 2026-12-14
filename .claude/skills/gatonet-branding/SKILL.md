@@ -17,7 +17,7 @@ any tweak propagates to every asset at once. Rules and decisions: `branding/BRAN
    - **face constants:** `NOSE_D`, `WHISKERS_L` and `WHISKERS_R`;
    - **wordmark:** `glyph()`, `KERN` and `wordmark()`, hand-drawn, no font;
    - **assets:** `lockup()`, `hero()` (cat on the edge), `banner()` and `in_app_vectors()` (in-app drawables);
-   - **palette:** the constants at the top, which mirror `ui/theme/Theme.kt`. Change both together.
+   - **palette:** the constants at the top, which mirror `ui/src/commonMain/kotlin/app/gatonet/tv/ui/shared/theme/Theme.kt` (`DarkPalette`, `GatoNetColors`). Change both together.
 2. **Show before applying.** For aesthetic choices, generate a side-by-side comparison
    (current × proposal, at 300/96/48/24 px) and send it to the user with `SendUserFile`. They decide by looking.
    The user cannot see files with relative paths in the preview pane: send a PNG or the

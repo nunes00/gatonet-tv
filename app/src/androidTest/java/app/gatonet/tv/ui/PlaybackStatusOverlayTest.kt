@@ -1,13 +1,5 @@
 package app.gatonet.tv.ui
 
-import app.gatonet.tv.ui.shared.resources.Res
-import app.gatonet.tv.ui.shared.resources.playback_failed_network
-import app.gatonet.tv.ui.shared.resources.playback_failed_title
-import app.gatonet.tv.ui.shared.resources.playback_failed_unavailable
-import app.gatonet.tv.ui.shared.resources.playback_failed_unsupported
-import app.gatonet.tv.ui.shared.resources.playback_loading
-import app.gatonet.tv.ui.shared.resources.playback_retry_hint
-import app.gatonet.tv.ui.shared.resources.playback_retrying
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -18,10 +10,18 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.gatonet.tv.core.player.FailureReason
-import app.gatonet.tv.ui.player.PLAYBACK_SPINNER_TAG
 import app.gatonet.tv.core.player.PlaybackStatus
+import app.gatonet.tv.ui.player.PLAYBACK_SPINNER_TAG
 import app.gatonet.tv.ui.player.PlaybackStatusOverlay
-import app.gatonet.tv.ui.theme.GatoNetTheme
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.playback_failed_network
+import app.gatonet.tv.ui.shared.resources.playback_failed_title
+import app.gatonet.tv.ui.shared.resources.playback_failed_unavailable
+import app.gatonet.tv.ui.shared.resources.playback_failed_unsupported
+import app.gatonet.tv.ui.shared.resources.playback_loading
+import app.gatonet.tv.ui.shared.resources.playback_retry_hint
+import app.gatonet.tv.ui.shared.resources.playback_retrying
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

@@ -1,17 +1,5 @@
 package app.gatonet.tv.ui.player
 
-import app.gatonet.tv.ui.shared.resources.Res
-import app.gatonet.tv.ui.shared.resources.playback_failed_network
-import app.gatonet.tv.ui.shared.resources.playback_failed_source
-import app.gatonet.tv.ui.shared.resources.playback_failed_title
-import app.gatonet.tv.ui.shared.resources.playback_failed_unavailable
-import app.gatonet.tv.ui.shared.resources.playback_failed_unknown
-import app.gatonet.tv.ui.shared.resources.playback_failed_unsupported
-import app.gatonet.tv.ui.shared.resources.playback_loading
-import app.gatonet.tv.ui.shared.resources.playback_retry_hint
-import app.gatonet.tv.ui.shared.resources.playback_retrying
-import app.gatonet.tv.core.player.FailureReason
-import app.gatonet.tv.core.player.PlaybackStatus
 import android.graphics.drawable.Animatable
 import android.view.View
 import android.widget.ImageView
@@ -30,20 +18,32 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.Text
+import androidx.compose.ui.viewinterop.AndroidView
 import app.gatonet.tv.R
+import app.gatonet.tv.core.player.FailureReason
+import app.gatonet.tv.core.player.PlaybackStatus
 import app.gatonet.tv.ui.components.BrandCat
+import app.gatonet.tv.ui.shared.components.Text
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.playback_failed_network
+import app.gatonet.tv.ui.shared.resources.playback_failed_source
+import app.gatonet.tv.ui.shared.resources.playback_failed_title
+import app.gatonet.tv.ui.shared.resources.playback_failed_unavailable
+import app.gatonet.tv.ui.shared.resources.playback_failed_unknown
+import app.gatonet.tv.ui.shared.resources.playback_failed_unsupported
+import app.gatonet.tv.ui.shared.resources.playback_loading
+import app.gatonet.tv.ui.shared.resources.playback_retry_hint
+import app.gatonet.tv.ui.shared.resources.playback_retrying
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Loading / reconnecting / error feedback drawn over the video. Draws nothing while playing.

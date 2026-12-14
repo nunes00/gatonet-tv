@@ -1,11 +1,5 @@
 package app.gatonet.tv.ui
 
-import app.gatonet.tv.ui.shared.resources.Res
-import app.gatonet.tv.ui.shared.resources.epg_failed
-import app.gatonet.tv.ui.shared.resources.epg_failed_empty
-import app.gatonet.tv.ui.shared.resources.epg_no_match
-import app.gatonet.tv.ui.shared.resources.error_unknown
-import app.gatonet.tv.ui.shared.resources.guide_epg_loading
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -15,7 +9,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.gatonet.tv.core.epg.GuideNotice
 import app.gatonet.tv.ui.guide.GuideNoticeBar
-import app.gatonet.tv.ui.theme.GatoNetTheme
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.epg_failed
+import app.gatonet.tv.ui.shared.resources.epg_failed_empty
+import app.gatonet.tv.ui.shared.resources.epg_no_match
+import app.gatonet.tv.ui.shared.resources.error_unknown
+import app.gatonet.tv.ui.shared.resources.guide_epg_loading
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

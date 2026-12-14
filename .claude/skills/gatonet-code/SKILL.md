@@ -34,6 +34,9 @@ because that buys cheap unit tests. Composables only draw state and forward even
   `ui/src/commonMain/composeResources/values/strings.xml` is **English**; translations live in
   `composeResources/values-<locale>/` (today `values-pt/`). Every new string goes into **all** locales in the same change.
   Read with `stringResource(Res.string.x)` from `org.jetbrains.compose.resources` (not `androidx.compose.ui.res`).
+- **No `androidx.tv.material3` in screens.** Colours: `GatoNetTheme.colors.primary` (not `MaterialTheme.colorScheme`);
+  text and icons: `Text`/`Icon` from `app.gatonet.tv.ui.shared.components` (tv-material3 on Android, foundation on
+  the desktop). Need another parameter? Add it to the `expect` and both `actual`s in `:ui`.
   The user can force the language in Settings (`AppLanguage` + `LanguagePreference`, applied in
   `MainActivity.attachBaseContext`): read strings from the activity/Compose context, never from the
   Application context (it doesn't get the override). Dates: `rememberDateFormat` / `UiLocale`.

@@ -1,17 +1,5 @@
 package app.gatonet.tv.ui.guide
 
-import app.gatonet.tv.ui.shared.resources.Res
-import app.gatonet.tv.ui.shared.resources.epg_details_future
-import app.gatonet.tv.ui.shared.resources.epg_details_live
-import app.gatonet.tv.ui.shared.resources.epg_details_no_desc
-import app.gatonet.tv.ui.shared.resources.epg_details_past
-import app.gatonet.tv.ui.shared.resources.favorite
-import app.gatonet.tv.ui.shared.resources.guide_channel_count
-import app.gatonet.tv.ui.shared.resources.guide_key_programmes
-import app.gatonet.tv.ui.shared.resources.guide_minutes_left
-import app.gatonet.tv.ui.shared.resources.guide_no_epg
-import app.gatonet.tv.ui.shared.resources.guide_no_epg_detail
-import app.gatonet.tv.ui.shared.resources.guide_starts_in
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -64,8 +52,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontWeight
@@ -74,9 +60,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.Icon
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import app.gatonet.tv.core.epg.EpgLayout
 import app.gatonet.tv.core.epg.EpgSegment
 import app.gatonet.tv.core.epg.GuideTimeline
@@ -88,9 +71,26 @@ import app.gatonet.tv.ui.components.ChannelLogo
 import app.gatonet.tv.ui.components.UiLocale
 import app.gatonet.tv.ui.components.formatChannelNumber
 import app.gatonet.tv.ui.components.rememberDateFormat
-import app.gatonet.tv.ui.theme.GatoNetColors
+import app.gatonet.tv.ui.shared.components.Icon
+import app.gatonet.tv.ui.shared.components.Text
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.epg_details_future
+import app.gatonet.tv.ui.shared.resources.epg_details_live
+import app.gatonet.tv.ui.shared.resources.epg_details_no_desc
+import app.gatonet.tv.ui.shared.resources.epg_details_past
+import app.gatonet.tv.ui.shared.resources.favorite
+import app.gatonet.tv.ui.shared.resources.guide_channel_count
+import app.gatonet.tv.ui.shared.resources.guide_key_programmes
+import app.gatonet.tv.ui.shared.resources.guide_minutes_left
+import app.gatonet.tv.ui.shared.resources.guide_no_epg
+import app.gatonet.tv.ui.shared.resources.guide_no_epg_detail
+import app.gatonet.tv.ui.shared.resources.guide_starts_in
+import app.gatonet.tv.ui.shared.theme.GatoNetColors
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
 import java.text.SimpleDateFormat
 import java.util.Date
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Width of the channel column (number, logo, name, favorite star). */
 private val ChannelColumn = 250.dp
@@ -280,13 +280,13 @@ private fun Ruler(label: String, windowStart: Long, now: Long, hourFmt: SimpleDa
             if (fraction in 0f..1f) {
                 Text(
                     hourFmt.format(Date(now)),
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = GatoNetTheme.colors.onPrimary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .offset(x = maxWidth * fraction - 18.dp)
-                        .background(MaterialTheme.colorScheme.primary)
+                        .background(GatoNetTheme.colors.primary)
                         .padding(horizontal = 5.dp, vertical = 1.dp),
                 )
             }
@@ -303,7 +303,7 @@ private fun NowLine(windowStart: Long, now: Long) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
             Box(
                 Modifier.offset(x = maxWidth * fraction - 1.dp).width(2.dp).fillMaxHeight()
-                    .background(MaterialTheme.colorScheme.primary),
+                    .background(GatoNetTheme.colors.primary),
             )
         }
     }
@@ -317,12 +317,12 @@ private fun ChannelCell(item: NumberedChannel, isFavorite: Boolean, large: Boole
             Box(Modifier.width(52.dp), contentAlignment = Alignment.CenterStart) {
                 Text(
                     formatChannelNumber(item.number),
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = GatoNetTheme.colors.onPrimary,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .clip(BlockShape)
-                        .background(MaterialTheme.colorScheme.primary)
+                        .background(GatoNetTheme.colors.primary)
                         .padding(horizontal = 6.dp, vertical = 2.dp),
                 )
             }
@@ -338,7 +338,7 @@ private fun ChannelCell(item: NumberedChannel, isFavorite: Boolean, large: Boole
         Spacer(Modifier.width(12.dp))
         Text(
             item.channel.name,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = GatoNetTheme.colors.onBackground,
             fontSize = if (large) 16.sp else 14.sp,
             fontWeight = if (large) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,
@@ -410,7 +410,7 @@ private fun FocusedPanel(
         // obvious at a glance; it dims with the selection while focus is in the top bar.
         Box(
             Modifier.width(FocusBarWidth).fillMaxHeight().testTag(GUIDE_FOCUS_BAR_TAG)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = if (active) 1f else 0.4f)),
+                .background(GatoNetTheme.colors.primary.copy(alpha = if (active) 1f else 0.4f)),
         )
         if (programmes.isEmpty()) {
             // No guide for this channel: the channel stays where it always is (nothing jumps while
@@ -478,7 +478,7 @@ private fun ProgrammeDetails(
                 StatusLine(programme, now, hourFmt)
                 Text(
                     programme.title,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = GatoNetTheme.colors.onBackground,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -492,7 +492,7 @@ private fun ProgrammeDetails(
                 programme == null -> stringResource(Res.string.guide_no_epg) + ". " + stringResource(Res.string.guide_no_epg_detail)
                 else -> programme.desc ?: stringResource(Res.string.epg_details_no_desc)
             },
-            color = if (programme?.desc != null) MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f) else GatoNetColors.Dim,
+            color = if (programme?.desc != null) GatoNetTheme.colors.onBackground.copy(alpha = 0.7f) else GatoNetColors.Dim,
             fontSize = 12.sp,
             lineHeight = 17.sp,
             maxLines = 3,
@@ -513,13 +513,13 @@ private fun StatusLine(p: EpgProgramme, now: Long, hourFmt: SimpleDateFormat) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             stringResource(if (live) Res.string.epg_details_live else if (past) Res.string.epg_details_past else Res.string.epg_details_future).uppercase(UiLocale),
-            color = if (live) Color(0xFF8DBBF3) else MaterialTheme.colorScheme.onSurface,
+            color = if (live) Color(0xFF8DBBF3) else GatoNetTheme.colors.onSurface,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.8.sp,
             modifier = Modifier
                 .clip(BlockShape)
-                .background(if (live) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.08f))
+                .background(if (live) GatoNetTheme.colors.primary.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.08f))
                 .padding(horizontal = 6.dp, vertical = 2.dp),
         )
         Spacer(Modifier.width(10.dp))
@@ -530,7 +530,7 @@ private fun StatusLine(p: EpgProgramme, now: Long, hourFmt: SimpleDateFormat) {
             Box(
                 Modifier.padding(horizontal = 8.dp).width(64.dp).height(3.dp).clip(BlockShape).background(GatoNetColors.Hairline),
             ) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth(GuideTimeline.progress(p, now)).background(MaterialTheme.colorScheme.primary))
+                Box(Modifier.fillMaxHeight().fillMaxWidth(GuideTimeline.progress(p, now)).background(GatoNetTheme.colors.primary))
             }
             Text(stop, color = GatoNetColors.Muted, fontSize = 12.sp, maxLines = 1, softWrap = false)
             Text(" · " + stringResource(Res.string.guide_minutes_left, GuideTimeline.minutesLeft(p, now)), color = GatoNetColors.Muted, fontSize = 12.sp, maxLines = 1, softWrap = false)
@@ -548,7 +548,7 @@ private fun KeyHint(key: String, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             key,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = GatoNetTheme.colors.onSurface,
             fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier

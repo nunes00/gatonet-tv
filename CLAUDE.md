@@ -51,8 +51,11 @@ Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`)
   Platform pieces are injected: the XML pull parser, the settings `DataStore`, the cache `File`s. `org.json` and
   `kxml2` are `compileOnly` (Android ships them in the platform; bundling them would duplicate platform classes).
 - **`:ui`** (`ui/src/`) — **Compose Multiplatform** library (Android + desktop JVM) that the screens are moving into
-  (step 3 of the desktop port). Today it holds the **UI strings** (Compose Resources) and the `PlatformText` proof;
-  `androidMain` uses tv-material3 so the TV look and performance stay as they are, `desktopMain` gets its own.
+  (step 3 of the desktop port). Today it holds the **UI strings** (Compose Resources), the **theme**
+  (`ui/shared/theme/Theme.kt`: `GatoNetTheme`, `GatoNetTheme.colors`, `GatoNetColors`) and the **`Text`/`Icon` facade**
+  (`ui/shared/components/Text.kt`, expect/actual): `androidMain` draws them with tv-material3 so the TV look and
+  performance stay as they are, `desktopMain` with plain foundation. Screens never import `androidx.tv.material3`
+  (the app doesn't even depend on it): colours via `GatoNetTheme.colors.x`, text via the shared `Text`.
   Compose Multiplatform 1.9.3 on Android is plain androidx.compose (the app already resolves 1.10.3).
 - **`:app`** (`app/src/main/java/app/gatonet/tv/`) — Android TV: UI, player, DI, `LanguagePreference` (SharedPreferences).
 
@@ -71,7 +74,6 @@ Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`)
   `UiLocale` (device locale + `rememberDateFormat`) · `ui/categories/` (dialog picker) · `ui/settings/SourcesForm.kt`
 - `ui/player/` — `Playback.kt` (`ExoPlaybackEngine` + `Media3Errors` → `PlaybackEngine`; `PlayerController` = thin wrapper
   over the shared `PlaybackSession`; `PlayerSurface`) + `FullscreenPlayer.kt`
-- `ui/theme/Theme.kt` — graphite theme, accent `#2176E0`; extra tokens in `GatoNetColors`
 `:core` packages:
 - `core/model/` — models + `ChannelQueries` (filters, favorites, categories, search — pure/testable)
 - `core/player/` — `PlaybackState.kt` (statuses, events, `RetryPolicy`, pure `PlaybackReducer`, `keepsCurrentStream`) and

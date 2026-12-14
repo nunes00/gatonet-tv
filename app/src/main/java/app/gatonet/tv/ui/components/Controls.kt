@@ -17,21 +17,21 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -44,16 +44,16 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.Icon
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import app.gatonet.tv.R
-import app.gatonet.tv.ui.theme.GatoNetColors
+import app.gatonet.tv.ui.shared.components.Icon
+import app.gatonet.tv.ui.shared.components.Text
+import app.gatonet.tv.ui.shared.theme.GatoNetColors
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
 import coil3.compose.AsyncImage
 
 /** Focusable flat button; [primary] picks the accent-tinted style. */
@@ -68,9 +68,9 @@ fun PrimaryButton(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val bg = when {
-        focused -> MaterialTheme.colorScheme.primary
-        primary -> MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
-        else -> MaterialTheme.colorScheme.surfaceVariant
+        focused -> GatoNetTheme.colors.primary
+        primary -> GatoNetTheme.colors.primary.copy(alpha = 0.25f)
+        else -> GatoNetTheme.colors.surfaceVariant
     }
     Box(
         modifier = modifier
@@ -82,7 +82,7 @@ fun PrimaryButton(
     ) {
         Text(
             label,
-            color = if (focused) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+            color = if (focused) GatoNetTheme.colors.onPrimary else GatoNetTheme.colors.onSurface,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
         )
@@ -122,8 +122,8 @@ fun TvTextField(
                     .clickable(interactionSource = outerInteraction, indication = null) { editing = true },
             )
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .background(if (focused) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else Color.Transparent)
+            .background(GatoNetTheme.colors.surfaceVariant)
+            .background(if (focused) GatoNetTheme.colors.primary.copy(alpha = 0.18f) else Color.Transparent)
             // A single-line field swallows Up/Down (cursor moves), trapping a D-pad user inside it.
             // On TV they must move focus to the neighbouring control instead.
             .onPreviewKeyEvent { event ->
@@ -141,7 +141,7 @@ fun TvTextField(
             Icon(
                 leadingIcon,
                 contentDescription = null,
-                tint = if (focused) MaterialTheme.colorScheme.primary else GatoNetColors.Muted,
+                tint = if (focused) GatoNetTheme.colors.primary else GatoNetColors.Muted,
                 modifier = Modifier.size(18.dp),
             )
             Spacer(Modifier.width(10.dp))
@@ -155,8 +155,8 @@ fun TvTextField(
                 // The keyboard's ✓ closes it and moves on, like pressing Down.
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { focusManager.moveFocus(FocusDirection.Down) }),
-                textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = fontSize),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                textStyle = TextStyle(color = GatoNetTheme.colors.onSurface, fontSize = fontSize),
+                cursorBrush = SolidColor(GatoNetTheme.colors.primary),
                 interactionSource = interaction,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -170,7 +170,7 @@ fun TvTextField(
 /** Round channel logo (Coil); a neutral disc when the playlist has none. */
 @Composable
 fun ChannelLogo(url: String?, modifier: Modifier = Modifier) {
-    val base = modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
+    val base = modifier.clip(CircleShape).background(GatoNetTheme.colors.surfaceVariant)
     if (url.isNullOrBlank()) {
         Box(modifier = base)
     } else {

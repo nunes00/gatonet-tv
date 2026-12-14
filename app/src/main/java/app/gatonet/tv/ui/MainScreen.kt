@@ -1,8 +1,5 @@
 package app.gatonet.tv.ui
 
-import app.gatonet.tv.ui.shared.resources.Res
-import app.gatonet.tv.ui.shared.resources.sources_title_first_run
-import app.gatonet.tv.ui.shared.resources.sources_title_settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -19,14 +16,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.tv.material3.MaterialTheme
+import app.gatonet.tv.core.epg.GuideNotice
+import app.gatonet.tv.core.model.AppLanguage
 import app.gatonet.tv.core.model.ChannelQueries
 import app.gatonet.tv.core.model.ParsedChannel
+import app.gatonet.tv.core.player.keepsScreenOn
 import app.gatonet.tv.ui.categories.CategoryPanel
 import app.gatonet.tv.ui.components.ExitDialog
 import app.gatonet.tv.ui.components.KeepScreenOn
@@ -36,12 +34,14 @@ import app.gatonet.tv.ui.guide.FloatingPreview
 import app.gatonet.tv.ui.guide.GuideFilters
 import app.gatonet.tv.ui.guide.GuideScreen
 import app.gatonet.tv.ui.player.FullscreenPlayer
-import app.gatonet.tv.core.player.keepsScreenOn
 import app.gatonet.tv.ui.player.rememberPlayerController
 import app.gatonet.tv.ui.settings.SourcesForm
-import app.gatonet.tv.core.epg.GuideNotice
-import app.gatonet.tv.core.model.AppLanguage
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.sources_title_first_run
+import app.gatonet.tv.ui.shared.resources.sources_title_settings
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.stringResource
 
 /** Preview waits this long after focus settles before tuning (avoids thrash while scrolling). */
 private const val PREVIEW_DEBOUNCE_MS = 800L
@@ -139,7 +139,7 @@ fun MainScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(modifier = Modifier.fillMaxSize().background(GatoNetTheme.colors.background)) {
         when {
             state is ChannelsUiState.NeedsUrl -> SourcesForm(
                 title = stringResource(Res.string.sources_title_first_run),
@@ -198,7 +198,7 @@ fun MainScreen(
                     },
                     modifier = Modifier
                         .size(width = 460.dp, height = 420.dp)
-                        .background(MaterialTheme.colorScheme.surface)
+                        .background(GatoNetTheme.colors.surface)
                         .padding(24.dp),
                 )
             }

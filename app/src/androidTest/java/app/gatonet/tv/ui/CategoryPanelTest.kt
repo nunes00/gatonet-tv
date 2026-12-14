@@ -1,7 +1,5 @@
 package app.gatonet.tv.ui
 
-import app.gatonet.tv.ui.shared.resources.Res
-import app.gatonet.tv.ui.shared.resources.category_all
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -11,7 +9,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.gatonet.tv.core.model.ParsedChannel
 import app.gatonet.tv.ui.categories.CategoryPanel
-import app.gatonet.tv.ui.theme.GatoNetTheme
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.category_all
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

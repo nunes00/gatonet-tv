@@ -1,8 +1,5 @@
 package app.gatonet.tv.ui.categories
 
-import app.gatonet.tv.ui.shared.resources.Res
-import app.gatonet.tv.ui.shared.resources.category_all
-import app.gatonet.tv.ui.shared.resources.nav_categories
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
@@ -25,17 +22,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
-import app.gatonet.tv.ui.components.requestFocusAfterLayout
 import app.gatonet.tv.core.model.ChannelQueries
 import app.gatonet.tv.core.model.ParsedChannel
 import app.gatonet.tv.ui.components.HairlineDivider
-import app.gatonet.tv.ui.theme.GatoNetColors
+import app.gatonet.tv.ui.components.requestFocusAfterLayout
+import app.gatonet.tv.ui.shared.components.Text
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.category_all
+import app.gatonet.tv.ui.shared.resources.nav_categories
+import app.gatonet.tv.ui.shared.theme.GatoNetColors
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
+import org.jetbrains.compose.resources.stringResource
 
 /** Category picker (group-title with counts). `null` = all channels. */
 @Composable
@@ -52,7 +52,7 @@ fun CategoryPanel(
     Column(modifier = modifier) {
         Text(
             stringResource(Res.string.nav_categories),
-            color = MaterialTheme.colorScheme.onBackground,
+            color = GatoNetTheme.colors.onBackground,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -80,10 +80,10 @@ fun CategoryPanel(
 private fun CategoryRow(name: String, count: Int, active: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val fg = if (focused) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    val fg = if (focused) GatoNetTheme.colors.onPrimary else GatoNetTheme.colors.onSurface
     val bg = when {
-        focused -> MaterialTheme.colorScheme.primary
-        active -> MaterialTheme.colorScheme.surfaceVariant
+        focused -> GatoNetTheme.colors.primary
+        active -> GatoNetTheme.colors.surfaceVariant
         else -> Color.Transparent
     }
     Row(
@@ -95,6 +95,6 @@ private fun CategoryRow(name: String, count: Int, active: Boolean, onClick: () -
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(name, color = fg, fontSize = 15.sp, maxLines = 1, modifier = Modifier.weight(1f))
-        Text("$count", color = if (focused) MaterialTheme.colorScheme.onPrimary else GatoNetColors.Muted, fontSize = 13.sp)
+        Text("$count", color = if (focused) GatoNetTheme.colors.onPrimary else GatoNetColors.Muted, fontSize = 13.sp)
     }
 }

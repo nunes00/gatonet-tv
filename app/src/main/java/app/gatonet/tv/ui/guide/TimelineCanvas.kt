@@ -1,7 +1,5 @@
 package app.gatonet.tv.ui.guide
 
-import app.gatonet.tv.ui.shared.resources.Res
-import app.gatonet.tv.ui.shared.resources.guide_no_epg
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -14,7 +12,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -27,13 +24,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.MaterialTheme
 import app.gatonet.tv.core.epg.EpgLayout
 import app.gatonet.tv.core.epg.EpgSegment
 import app.gatonet.tv.core.model.EpgProgramme
-import app.gatonet.tv.ui.theme.GatoNetColors
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.guide_no_epg
+import app.gatonet.tv.ui.shared.theme.GatoNetColors
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
 import java.text.SimpleDateFormat
 import java.util.Date
+import org.jetbrains.compose.resources.stringResource
 
 /** Blocks shorter than this (≈36dp at 2.5 h per row on a 1080p TV) show no text. */
 private const val MIN_TEXT_MS = 8 * 60_000L
@@ -72,8 +72,8 @@ internal fun Timeline(
     measurer: TextMeasurer,
     modifier: Modifier,
 ) {
-    val primary = MaterialTheme.colorScheme.primary
-    val onBackground = MaterialTheme.colorScheme.onBackground
+    val primary = GatoNetTheme.colors.primary
+    val onBackground = GatoNetTheme.colors.onBackground
     val noEpg = stringResource(Res.string.guide_no_epg)
     val blocks = remember(programmes, windowStart, windowEnd, now, hourFmt) {
         layoutBlocks(programmes, windowStart, windowEnd, now, hourFmt)

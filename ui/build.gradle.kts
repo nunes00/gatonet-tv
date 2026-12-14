@@ -32,9 +32,9 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":core"))
-            implementation(compose.runtime)
+            api(compose.runtime) // Color, TextStyle, Modifier in the public API
             implementation(compose.foundation)
-            implementation(compose.ui)
+            api(compose.ui)
             api(compose.components.resources) // stringResource(Res.string.…) for the app too
         }
         androidMain.dependencies {

@@ -1,11 +1,5 @@
 package app.gatonet.tv.ui.player
 
-import app.gatonet.tv.ui.shared.resources.Res
-import app.gatonet.tv.ui.shared.resources.now_playing
-import app.gatonet.tv.ui.shared.resources.player_hint_zap
-import app.gatonet.tv.ui.shared.resources.player_next
-import app.gatonet.tv.core.player.PlaybackStatus
-import app.gatonet.tv.ui.components.rememberDateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -40,23 +34,29 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
-import app.gatonet.tv.ui.components.requestFocusAfterLayout
 import app.gatonet.tv.core.model.EpgIndex
 import app.gatonet.tv.core.model.EpgProgramme
 import app.gatonet.tv.core.model.ParsedChannel
+import app.gatonet.tv.core.player.PlaybackStatus
 import app.gatonet.tv.ui.components.ChannelLogo
 import app.gatonet.tv.ui.components.formatChannelNumber
 import app.gatonet.tv.ui.components.rememberCurrentTimeMillis
-import kotlinx.coroutines.delay
+import app.gatonet.tv.ui.components.rememberDateFormat
+import app.gatonet.tv.ui.components.requestFocusAfterLayout
+import app.gatonet.tv.ui.shared.components.Text
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.now_playing
+import app.gatonet.tv.ui.shared.resources.player_hint_zap
+import app.gatonet.tv.ui.shared.resources.player_next
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
 import java.text.SimpleDateFormat
 import java.util.Date
+import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.stringResource
 
 /** How long the info bar stays up after the last key press. */
 private const val OVERLAY_TIMEOUT_MS = 5_000L
@@ -179,7 +179,7 @@ private fun InfoBar(channel: ParsedChannel, number: Int?, epg: EpgIndex, now: Lo
 @Composable
 private fun ProgressBar(fraction: Float) {
     Box(Modifier.fillMaxWidth().height(4.dp).background(Color.White.copy(alpha = 0.25f))) {
-        Box(Modifier.fillMaxWidth(fraction).height(4.dp).background(MaterialTheme.colorScheme.primary))
+        Box(Modifier.fillMaxWidth(fraction).height(4.dp).background(GatoNetTheme.colors.primary))
     }
 }
 

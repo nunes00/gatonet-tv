@@ -1,12 +1,5 @@
 package app.gatonet.tv.ui.guide
 
-import app.gatonet.tv.ui.shared.resources.Res
-import app.gatonet.tv.ui.shared.resources.category_all
-import app.gatonet.tv.ui.shared.resources.guide_category
-import app.gatonet.tv.ui.shared.resources.guide_search_hint
-import app.gatonet.tv.ui.shared.resources.nav_favorites
-import app.gatonet.tv.ui.shared.resources.nav_settings
-import app.gatonet.tv.ui.components.rememberDateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,20 +31,27 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.Icon
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import app.gatonet.tv.ui.components.BrandCat
 import app.gatonet.tv.ui.components.TvTextField
-import app.gatonet.tv.ui.theme.GatoNetColors
+import app.gatonet.tv.ui.components.rememberDateFormat
+import app.gatonet.tv.ui.shared.components.Icon
+import app.gatonet.tv.ui.shared.components.Text
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.category_all
+import app.gatonet.tv.ui.shared.resources.guide_category
+import app.gatonet.tv.ui.shared.resources.guide_search_hint
+import app.gatonet.tv.ui.shared.resources.nav_favorites
+import app.gatonet.tv.ui.shared.resources.nav_settings
+import app.gatonet.tv.ui.shared.theme.GatoNetColors
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
 import java.text.SimpleDateFormat
 import java.util.Date
+import org.jetbrains.compose.resources.stringResource
 
 private val ToolbarShape = RoundedCornerShape(4.dp)
 
@@ -104,7 +104,7 @@ fun GuideToolbar(
         SettingsButton(onClick = onOpenSettings)
         Spacer(Modifier.width(6.dp))
         Column(horizontalAlignment = Alignment.End) {
-            Text(hourFmt.format(Date(now)), color = MaterialTheme.colorScheme.onBackground, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            Text(hourFmt.format(Date(now)), color = GatoNetTheme.colors.onBackground, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             Text(dayFmt.format(Date(now)), color = GatoNetColors.Muted, fontSize = 11.sp)
         }
     }
@@ -119,13 +119,13 @@ private fun ToolbarButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val fg = if (focused) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    val fg = if (focused) GatoNetTheme.colors.onPrimary else GatoNetTheme.colors.onSurface
     Row(
         modifier = Modifier
             .height(44.dp)
             .clip(ToolbarShape)
-            .background(if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
-            .then(if (active && !focused) Modifier.border(1.dp, MaterialTheme.colorScheme.primary, ToolbarShape) else Modifier)
+            .background(if (focused) GatoNetTheme.colors.primary else GatoNetTheme.colors.surfaceVariant)
+            .then(if (active && !focused) Modifier.border(1.dp, GatoNetTheme.colors.primary, ToolbarShape) else Modifier)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -145,7 +145,7 @@ private fun SettingsButton(onClick: () -> Unit) {
         modifier = Modifier
             .size(44.dp)
             .clip(ToolbarShape)
-            .background(if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+            .background(if (focused) GatoNetTheme.colors.primary else GatoNetTheme.colors.surfaceVariant)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
@@ -153,7 +153,7 @@ private fun SettingsButton(onClick: () -> Unit) {
         Icon(
             Icons.Filled.Settings,
             contentDescription = null,
-            tint = if (focused) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+            tint = if (focused) GatoNetTheme.colors.onPrimary else GatoNetTheme.colors.onSurface,
             modifier = Modifier.size(26.dp),
         )
     }

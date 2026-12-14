@@ -1,5 +1,38 @@
 package app.gatonet.tv.ui.settings
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.gatonet.tv.core.model.AppLanguage
+import app.gatonet.tv.ui.components.BrandCat
+import app.gatonet.tv.ui.components.BrandLockup
+import app.gatonet.tv.ui.components.BrandSignature
+import app.gatonet.tv.ui.components.PrimaryButton
+import app.gatonet.tv.ui.components.TvTextField
+import app.gatonet.tv.ui.components.requestFocusAfterLayout
+import app.gatonet.tv.ui.shared.components.Text
 import app.gatonet.tv.ui.shared.resources.Res
 import app.gatonet.tv.ui.shared.resources.action_load
 import app.gatonet.tv.ui.shared.resources.action_reload
@@ -12,42 +45,9 @@ import app.gatonet.tv.ui.shared.resources.sources_description
 import app.gatonet.tv.ui.shared.resources.sources_epg_label
 import app.gatonet.tv.ui.shared.resources.sources_m3u_label
 import app.gatonet.tv.ui.shared.resources.url_placeholder
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.Alignment
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
+import app.gatonet.tv.ui.shared.theme.GatoNetColors
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
-import app.gatonet.tv.core.model.AppLanguage
-import app.gatonet.tv.ui.components.requestFocusAfterLayout
-import app.gatonet.tv.ui.components.BrandCat
-import app.gatonet.tv.ui.components.BrandLockup
-import app.gatonet.tv.ui.components.BrandSignature
-import app.gatonet.tv.ui.components.PrimaryButton
-import app.gatonet.tv.ui.components.TvTextField
-import app.gatonet.tv.ui.theme.GatoNetColors
 
 /**
  * Playlist + guide URL form under the brand header, plus the UI language. First run (lockup)
@@ -80,12 +80,12 @@ fun SourcesForm(
                 // First contact with the app: the full lockup introduces the brand.
                 BrandLockup(64.dp)
                 Spacer(Modifier.height(22.dp))
-                Text(title, color = MaterialTheme.colorScheme.onBackground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(title, color = GatoNetTheme.colors.onBackground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     BrandCat(40.dp)
                     Spacer(Modifier.width(12.dp))
-                    Text(title, color = MaterialTheme.colorScheme.onBackground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text(title, color = GatoNetTheme.colors.onBackground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(Modifier.height(6.dp))

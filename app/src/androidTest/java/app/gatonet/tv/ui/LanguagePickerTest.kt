@@ -1,10 +1,5 @@
 package app.gatonet.tv.ui
 
-import app.gatonet.tv.ui.shared.resources.Res
-import app.gatonet.tv.ui.shared.resources.language_english
-import app.gatonet.tv.ui.shared.resources.language_label
-import app.gatonet.tv.ui.shared.resources.language_portuguese
-import app.gatonet.tv.ui.shared.resources.language_system
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,7 +11,12 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.gatonet.tv.core.model.AppLanguage
 import app.gatonet.tv.ui.settings.LanguagePicker
-import app.gatonet.tv.ui.theme.GatoNetTheme
+import app.gatonet.tv.ui.shared.resources.Res
+import app.gatonet.tv.ui.shared.resources.language_english
+import app.gatonet.tv.ui.shared.resources.language_label
+import app.gatonet.tv.ui.shared.resources.language_portuguese
+import app.gatonet.tv.ui.shared.resources.language_system
+import app.gatonet.tv.ui.shared.theme.GatoNetTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
