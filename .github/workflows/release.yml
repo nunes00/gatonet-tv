@@ -86,16 +86,17 @@ jobs:
           mkdir -p desktop/build/appimage
           ARCH=x86_64 ./appimagetool --appimage-extract-and-run "$appdir" desktop/build/appimage/GatoNetTV.AppImage
 
+      # Fixed names (no version), like GatoNetTV.apk: the project page links to
+      # releases/latest/download/<name>, which then always serves the newest installer.
       - name: Name the installer
         shell: bash
         run: |
-          version=$(grep '^gatonet.version=' gradle.properties | cut -d= -f2)
           mkdir -p dist
           case "${{ matrix.target }}" in
-            windows-x64) cp desktop/build/compose/binaries/main/msi/*.msi "dist/GatoNetTV-$version-windows-x64.msi" ;;
-            macos-arm64) cp desktop/build/compose/binaries/main/dmg/*.dmg "dist/GatoNetTV-$version-macos-apple-silicon.dmg" ;;
-            macos-x64)   cp desktop/build/compose/binaries/main/dmg/*.dmg "dist/GatoNetTV-$version-macos-intel.dmg" ;;
-            linux-x64)   cp desktop/build/appimage/GatoNetTV.AppImage "dist/GatoNetTV-$version-linux-x86_64.AppImage" ;;
+            windows-x64) cp desktop/build/compose/binaries/main/msi/*.msi dist/GatoNetTV-windows-x64.msi ;;
+            macos-arm64) cp desktop/build/compose/binaries/main/dmg/*.dmg dist/GatoNetTV-macos-apple-silicon.dmg ;;
+            macos-x64)   cp desktop/build/compose/binaries/main/dmg/*.dmg dist/GatoNetTV-macos-intel.dmg ;;
+            linux-x64)   cp desktop/build/appimage/GatoNetTV.AppImage dist/GatoNetTV-linux-x86_64.AppImage ;;
           esac
           ls -l dist
 
