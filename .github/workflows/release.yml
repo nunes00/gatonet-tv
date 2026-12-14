@@ -80,6 +80,7 @@ jobs:
           install -m 755 desktop/appimage/AppRun "$appdir/AppRun"
           cp desktop/appimage/gatonet-tv.desktop "$appdir/"
           cp desktop/icons/gatonet.png "$appdir/gatonet-tv.png"
+          sudo apt-get install -y -qq --no-install-recommends desktop-file-utils >/dev/null # appimagetool validates the .desktop
           curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/1.9.0/appimagetool-x86_64.AppImage
           chmod +x appimagetool
           mkdir -p desktop/build/appimage

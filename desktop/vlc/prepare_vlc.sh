@@ -63,7 +63,8 @@ case $target in
 
   windows-x64)
     zip=$(fetch "win64/vlc-$VLC_VERSION-win64.zip")
-    unzip -q "$zip" -d "$work/zip"
+    # Git Bash on the Windows runners has no unzip; 7-Zip is there.
+    if command -v unzip >/dev/null; then unzip -q "$zip" -d "$work/zip"; else 7z x -bd -y -o"$work/zip" "$zip" >/dev/null; fi
     src=$work/zip/vlc-$VLC_VERSION
     # vlcj expects libvlc.dll + libvlccore.dll and finds the plugins in .\plugins.
     cp "$src/libvlc.dll" "$src/libvlccore.dll" "$out/"
