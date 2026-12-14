@@ -54,7 +54,8 @@ class PlaylistRepository(
 class EpgRepository(
     private val fetcher: TextFetcher,
     private val store: EpgStore,
-    private val parse: (String) -> Map<String, List<EpgProgramme>> = { XmltvParser.parse(it) },
+    /** XMLTV → programmes by channel; the platform supplies the XML pull parser (see [XmltvParser]). */
+    private val parse: (String) -> Map<String, List<EpgProgramme>>,
     private val cpu: CoroutineDispatcher = Dispatchers.Default,
 ) {
     private val _index = MutableStateFlow(EpgIndex.EMPTY)

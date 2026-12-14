@@ -27,7 +27,7 @@ export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 
 ./gradlew :app:assembleDebug            # APK: app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:assembleRelease          # for the GP520 (~2× smoother); R8 minify + resource shrinking (~2.7 MB vs 11 MB unshrunk); release key if keystore.properties exists, else debug key
-./gradlew :app:testDebugUnitTest        # unit tests (JVM)
+./gradlew :core:test :app:testDebugUnitTest   # unit tests (JVM): shared core + app
 
 # Emulator (AVDs already created: tv_gtv_api36, tv_gtv_api34)
 emulator -avd tv_gtv_api36 -no-window -gpu swiftshader_indirect -no-snapshot   # headless, for adb
@@ -45,10 +45,17 @@ On macOS 26 + emulator 37.2.13 the **emulator window receives no clicks/keys**
 - a real device (**GP520**) via ADB sideload.
 Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`).
 
-## Architecture (single module, package boundaries)
-`app/src/main/java/app/gatonet/tv/`
+## Architecture (two modules, package boundaries)
+- **`:core`** (`core/src/main/kotlin/app/gatonet/tv/core/`) — plain **Kotlin/JVM** library, no `android.*`: the code
+  shared with the planned desktop app (every target is a JVM, so no KMP needed; becomes KMP only if iOS comes).
+  Platform pieces are injected: the XML pull parser, the settings `DataStore`, the cache `File`s. `org.json` and
+  `kxml2` are `compileOnly` (Android ships them in the platform; bundling them would duplicate platform classes).
+- **`:app`** (`app/src/main/java/app/gatonet/tv/`) — Android TV: UI, player, DI, `LanguagePreference` (SharedPreferences).
+
+`:app` files:
 - `GatoNetApp.kt` — Application; owns the `AppContainer`; Coil uses the shared OkHttp
-- `AppContainer.kt` — **manual DI** (app singletons): OkHttp, settings, repositories
+- `AppContainer.kt` — **manual DI** (app singletons): OkHttp, settings, repositories; wires `:core` to Android
+  (`filesDir`, the `settings` preferences DataStore, `Xml::newPullParser`)
 - `MainActivity.kt` — Compose host; `volumeControlStream = STREAM_MUSIC`
 - `ui/MainScreen.kt` — host only: state (filters, focused channel, time cursor) + guide/Settings/fullscreen routing
 - `ui/MainViewModel.kt` — receives dependencies through the constructor (`MainViewModel.Factory`); UI state
@@ -60,15 +67,16 @@ Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`)
   `UiLocale` (device locale + `rememberDateFormat`) · `ui/categories/` (dialog picker) · `ui/settings/SourcesForm.kt`
 - `ui/player/` — `Playback.kt` (`PlayerController`, `PlayerSurface`) + `FullscreenPlayer.kt`
 - `ui/theme/Theme.kt` — graphite theme, accent `#2176E0`; extra tokens in `GatoNetColors`
+`:core` packages:
 - `core/model/` — models + `ChannelQueries` (filters, favorites, categories, search — pure/testable)
 - `core/playlist/M3uParser.kt` · `core/epg/XmltvParser.kt` (injectable pull parser) · `core/epg/EpgLayout.kt` ·
   `core/epg/GuideTimeline.kt` (2.5 h window, cursor, ◀/▶ between programmes — pure) · `core/epg/GuideNotice.kt` (when to show the EPG notice — pure)
 - `core/network/` — `TextFetcher` (interface) + `PlaylistDownloader`, `EpgDownloader` (gunzip)
 - `core/data/` — `ChannelStore`/`EpgStore` (JSON cache, atomic write, reads off the main thread),
   `PlaylistRepository`/`EpgRepository` (validate-then-swap refresh → `RefreshResult`)
-- `core/datastore/SettingsRepository.kt` — DataStore: M3U URL, EPG URL, favorites
+- `core/datastore/SettingsRepository.kt` — DataStore: M3U URL, EPG URL, favorites (receives the `DataStore`)
 
-Rules: UI text **always** in `strings.xml` (every locale); new logic goes into `core/` (pure, testable)
+Rules: UI text **always** in `strings.xml` (every locale); new logic goes into `:core` (pure, testable, never `android.*`)
 and not into composables; heavy parsing runs on `Dispatchers.Default`, I/O on `Dispatchers.IO`.
 
 ### Data flow
@@ -85,7 +93,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
   (never hard-code a `Locale`). Parsing formats (XMLTV) stay on `Locale.US`.
 - **In-app language** (Settings and the first-run screen): *System language* / *English* / *Português*. Needed because
   the GP520 runs Android 11 (no per-app language) with its system in English. Pure model `core/model/AppLanguage`;
-  stored in SharedPreferences (`core/datastore/LanguagePreference`, read synchronously) and applied in
+  stored in SharedPreferences (`core/datastore/LanguagePreference` in `:app`, read synchronously) and applied in
   `MainActivity.attachBaseContext` (wraps the context with the chosen locale); changing it calls `recreate()`
   (screen state is `rememberSaveable`, the ViewModel survives). *System language* = no override.
 - `androidResources.generateLocaleConfig = true` + `res/resources.properties` (`unqualifiedResLocale=en-US`)
@@ -159,7 +167,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - **No Room (for now):** KSP isn't compatible with AGP 9.5's built-in Kotlin, and the classic Kotlin
   plugin breaks with the AGP 9 API. We use a **JSON file cache** (same benefit).
   Migrate to Room when the toolchain unblocks (KSP for AGP 9, or Kotlin 2.3+ with KSP).
-- **Single module** with package boundaries (MVP); a `feature` doesn't depend on another `feature`.
+- **Two modules** (`:core` shared, `:app` Android) with package boundaries; a `feature` doesn't depend on another `feature`.
 - Never log full stream URLs/credentials.
 - **Release signing:** public APKs use our own key (`keystore.properties`, gitignored, + `GATONET_KEYSTORE_PASSWORD`
   from the macOS Keychain); without it the release falls back to the debug key. Details in the `gatonet-deploy-gp520` skill.
@@ -168,9 +176,9 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - Unit (JVM): M3U and XMLTV parsers (kxml2), `EpgIndex`, `EpgLayout`, `ChannelQueries`
   (favorites/categories/search), EPG gunzip, file caches and the **refresh suite**
   (`RepositoriesTest`: success, HTTP, timeout, empty, garbage → keeps the previous one), `PlaybackReducerTest` (21),
-  zapping/guide in `ChannelQueriesTest` and `GuideTimelineTest`, `AppLanguageTest`, `GuideNoticeTest`, `KeepsCurrentStreamTest`: **108 in total**. Run with
-  `:app:testDebugUnitTest`. `org.json` and `kxml2` are `testImplementation` only (the test
-  android.jar is a stub).
+  zapping/guide in `ChannelQueriesTest` and `GuideTimelineTest`, `AppLanguageTest`, `GuideNoticeTest`, `KeepsCurrentStreamTest`: **108 in total** — 82 in `:core`
+  (`core/src/test/kotlin`, run with `:core:test`) and 26 player tests in `:app` (`:app:testDebugUnitTest`).
+  `org.json` and `kxml2` are `testImplementation` of `:core`.
 - Instrumented (Compose UI, 20 — includes `GuideListTest`, `BrandTest`, `LanguagePickerTest` and `GuideNoticeBarTest`): `./gradlew :app:connectedDebugAndroidTest` with the emulator up.
   ⚠️ Uninstalls the app at the end → **wipes the cache and favorites** on the emulator — and on **any** connected device:
   run `adb disconnect <TV_IP>:5555` first if the GP520 is on ADB. Focus tests need
@@ -187,7 +195,7 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - **Real GP520 validated on 2026-11-21** (network ADB, hardware decoding, audio, 30 min
   stable ~150 MB); only the **offline test with Wi-Fi off** is pending. See `.claude/skills/gatonet-smoke-emulator/SMOKE_TESTS.md`.
 - Multi-platform (Android phone, other projectors, macOS/iOS) was evaluated but not started; the pure `core/`
-  is the piece meant to be shared (candidate for a Kotlin Multiplatform `shared` module). Planned desktop path
+  is the piece meant to be shared (now extracted as the `:core` module, 2026-12-14). Planned desktop path
   (Windows/Linux/macOS x64+arm64): Compose Desktop + **vlcj** (libVLC). **Desktop spike (2026-12-14)**: vlcj's callback
   video surface drawn in a Compose `Canvas`, Compose overlays on top; 1080p30 with no dropped frames, ~45% of one core,
   stable memory (Apple Silicon only). Code and numbers on the branch `spike/desktop-player` (not merged on purpose).
