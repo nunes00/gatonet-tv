@@ -42,3 +42,21 @@ adb exec-out screencap -p > screenshot.png
 ## Installing on the BenQ GP520 projector
 See the **gatonet-deploy-gp520** skill (`.claude/skills/gatonet-deploy-gp520/SKILL.md`): network ADB
 on port 5555, USB-stick and local-download alternatives, and the physical checklist.
+
+## Desktop app (Windows, macOS, Linux)
+Run it from the sources with `./gradlew :desktop:run` (uses an installed VLC 3, or the embedded copy once
+`desktop/vlc/prepare_vlc.sh` has run). Build the installer for this Mac with libVLC embedded:
+```bash
+desktop/vlc/prepare_vlc.sh macos-arm64 /Applications/VLC.app
+./gradlew :desktop:packageDmg        # desktop/build/compose/binaries/main/dmg/
+```
+The other installers (MSI, Intel DMG, AppImage) come from the **Desktop release** workflow
+(`.github/workflows/release.yml`): every PR that touches the desktop keeps them as artifacts, a tag `v*`
+attaches them to the release.
+
+The installers are **not signed**, so the first open warns:
+- **macOS:** "Apple could not verify…". Open it once from System Settings → Privacy & Security → *Open Anyway*
+  (or `xattr -dr com.apple.quarantine "/Applications/GatoNet TV.app"`).
+- **Windows:** SmartScreen "Windows protected your PC" → *More info* → *Run anyway*.
+- **Linux:** `chmod +x GatoNetTV-*.AppImage` and run it.
+

@@ -28,7 +28,8 @@ export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 ./gradlew :app:assembleDebug            # APK: app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:assembleRelease          # for the GP520 (~2× smoother); R8 minify + resource shrinking (~2.7 MB vs 11 MB unshrunk); release key if keystore.properties exists, else debug key
 ./gradlew :core:test :app:testDebugUnitTest   # unit tests (JVM): shared core + app
-./gradlew :desktop:run                         # desktop app (needs VLC 3 installed: /Applications/VLC.app on macOS)
+./gradlew :desktop:run                         # desktop app (system VLC 3, or the embedded one once prepared)
+desktop/vlc/prepare_vlc.sh macos-arm64 /Applications/VLC.app && ./gradlew :desktop:packageDmg   # local DMG, libVLC embedded
 ./gradlew :ui:desktopTest :desktop:test        # desktop tests (JVM, headless: mouse input, guide geometry, VLC errors, data dirs)
 
 # Emulator (AVDs already created: tv_gtv_api36, tv_gtv_api34)
@@ -70,8 +71,20 @@ Validation screenshots/videos are produced via adb (`screencap`, `screenrecord`)
   (libVLC 3 doesn't skip a broken HLS variant like ExoPlayer: after an unreadable stream it probes one segment per
   variant and the retry plays a working variant's playlist directly), stale callbacks of the previous channel
   dropped by `generation`, and `player/DesktopPlayer` (the
-  `VideoPlayer` on the desktop, over the shared `PlaybackSession`). libVLC is found on the system for now (embedding
-  it in the installers is step 5).
+  `VideoPlayer` on the desktop, over the shared `PlaybackSession`). `player/BundledVlc` points vlcj at the libVLC the
+  installers embed (in the app's resources under `vlc/`, registered as a vlcj discovery provider in `META-INF/services`;
+  without it, an installed VLC is used); `player/VlcCheck` = `GatoNet TV --check-vlc` (loads it headless, exit code).
+- **Installers** (step 5): MSI (Windows x64), DMG (macOS Apple Silicon and Intel, one each), AppImage (Linux x64),
+  each built on its own OS by `.github/workflows/release.yml` (tag `v*` → attached to the GitHub Release; PRs touching
+  the desktop and manual runs → artifacts only). `desktop/vlc/prepare_vlc.sh <target>` puts libVLC 3.0.24 into
+  `desktop/build/vlc-resources/<target>/vlc` (Compose's `appResourcesRootDir`): VideoLAN's official build checked against
+  its `.sha256` on Windows/macOS, Ubuntu 22.04's packages + their libraries (rpath via patchelf) on Linux; VLC's own GUI
+  plugins are dropped. Licence texts and the source offer ship in `vlc-licenses/` (`desktop/vlc/licenses/`).
+  Icons: `desktop/icons/` (generated from the brand by `make_icons.py`, run by `sync_brand.sh`; the Mac one is the bare
+  cat, because macOS 26 puts any icon not made in Icon Composer on a light plate, where a dark tile shrinks). Installer version =
+  `gatonet.version` with MAJOR + 1 (jpackage needs MAJOR ≥ 1 on macOS; the Windows `upgradeUuid` is fixed forever).
+  Not signed (no Apple Developer account, no Windows certificate): Gatekeeper and SmartScreen warn on first open
+  (`RUNNING.md`). The APK is not built there: its release key lives only on the maintainer's Mac.
 
 `:ui` files (`ui/src/commonMain/kotlin/app/gatonet/tv/ui/`, packages unchanged from when they lived in `:app`):
 - `MainScreen.kt` — host only: state (filters, focused channel, time cursor) + guide/Settings/fullscreen routing;
@@ -245,8 +258,9 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
   (preview + fullscreen, zapping, Back keeps the stream), screen kept awake during video, typed playback errors.
   Mouse: click a row = select it, click the selected row = watch (so a double click watches), right click = favorite,
   wheel = ▲/▼, double click on the preview video = fullscreen; in fullscreen click = OK, double click = Back, wheel = zap; the mouse's back button = Back.
-  Not yet: installers with libVLC embedded (step 5; formats still to decide), Windows/Linux/Intel only
-  checked by CI (build + tests, no manual run), phone UI (optional step 6). Spike numbers (vlcj callback surface,
+  Installers with libVLC embedded (step 5): the arm64 DMG checked by hand on the M1 (embedded libVLC and plugins
+  loaded, nothing from /Applications/VLC.app; ~105 MB); Windows, Intel and Linux checked by the release workflow
+  (`--check-vlc` on the packaged app), not run by hand. Not yet: phone UI (optional step 6). Spike numbers (vlcj callback surface,
   1080p30 without drops, ~45% of one core on Apple Silicon) on the branch `spike/desktop-player` (not merged on purpose).
 - Android phone, other projectors, iOS: not started.
 

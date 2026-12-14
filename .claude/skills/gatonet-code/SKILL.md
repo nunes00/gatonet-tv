@@ -119,6 +119,9 @@ behavior, change the reducer **and** `PlaybackReducerTest` (timers: `PlaybackSes
 - libVLC 3 gives up on an HLS master whose chosen variant is broken (ExoPlayer skips it): `HlsFallback` probes the
   variants after an unreadable stream and the retry plays a working one directly. `:adaptive-logic` doesn't fix
   it (libVLC still reads every variant while starting; measured ~1 in 3 failures with `highest`).
+- Installers embed libVLC (`desktop/vlc/prepare_vlc.sh`, `BundledVlc`). Touching the player, vlcj or the packaging →
+  the **Desktop release** workflow on the PR must stay green: it runs `--check-vlc` on every packaged app. A new
+  plugin need (codec, protocol) has to survive the plugin pruning in `prepare_vlc.sh` (only VLC's GUIs are dropped).
 - Desktop tests: `./gradlew :ui:desktopTest :desktop:test` (headless; `runComposeUiTest` + `performMouseInput`).
 
 ## When finishing a change

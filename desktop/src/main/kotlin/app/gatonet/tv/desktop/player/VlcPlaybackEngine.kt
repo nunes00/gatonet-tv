@@ -43,6 +43,12 @@ class VlcPlaybackEngine(http: OkHttpClient) : PlaybackEngine {
     override var onEvent: (PlaybackEvent) -> Unit = {}
 
     private val factory = MediaPlayerFactory("--no-video-title-show", "--quiet", "--network-caching=1500")
+
+    init {
+        // Which libVLC is in use: the installers embed one (BundledVlc), dev runs may use the system's.
+        val origin = if (BundledVlc.libDir() != null) "embedded" else "system"
+        System.err.println("GatoNet TV: libVLC ${factory.application().version()} ($origin)")
+    }
     private val player = factory.mediaPlayers().newEmbeddedMediaPlayer()
 
     /** libVLC's error log: the only place that says why a stream failed (see [VlcErrors]). */

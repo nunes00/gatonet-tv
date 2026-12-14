@@ -507,6 +507,13 @@ def round_icon(level="standard", size=512):
                f'<g clip-path="url(#ri)">{cat(level)}</g>', size, "18 18 72 72")
 
 
+def macos_icon():
+    """macOS app icon: the cat alone on a transparent canvas. macOS 26 puts every icon that isn't in
+    Apple's new Icon Composer format (Xcode 26 only) on its own light plate; a dark background then
+    shrinks to a small dark tile, while the bare cat stays large and reads well on the plate."""
+    return svg(cat(bg=None), 1024, "15 15 78 78")
+
+
 def write(rel, text):
     p = ROOT / rel
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -623,6 +630,7 @@ def build(do_png=False):
     # A. primary icon -------------------------------------------------------
     write("icon/gatonet_icon_round.svg", round_icon())
     write("icon/gatonet_icon_full_bleed.svg", svg(cat(), 432))
+    write("icon/gatonet_icon_macos.svg", macos_icon())
     write("icon/adaptive/ic_launcher_foreground.svg", svg(cat(bg=None), 432))
     write("icon/adaptive/ic_launcher_background.svg", svg(f'<rect width="108" height="108" fill="{BG}"/>', 432))
     write("icon/adaptive/ic_launcher_monochrome.svg", svg(cat_mono("#000", "am"), 432))
@@ -675,6 +683,7 @@ def build(do_png=False):
         for s in (48, 72, 96, 144, 192, 512):
             png(ROOT / "icon/gatonet_icon_round.svg", P / f"icon/gatonet_icon_round_{s}.png", s, s)
         png(ROOT / "icon/gatonet_icon_full_bleed.svg", P / "icon/gatonet_icon_full_bleed_432.png", 432, 432)
+        png(ROOT / "icon/gatonet_icon_macos.svg", P / "icon/gatonet_icon_macos_1024.png", 1024, 1024)
         png(ROOT / "icon/adaptive/ic_launcher_foreground.svg", P / "icon/ic_launcher_foreground_432.png", 432, 432)
         for lv in LEVELS:
             png(ROOT / f"mascot/gatonet_cat_{lv}.svg", P / f"mascot/gatonet_cat_{lv}_512.png", 512, 512)

@@ -22,4 +22,8 @@ mkdir -p "$desk"
 for f in "$src"/drawable/brand_*.xml; do
   if ! cmp -s "$f" "$desk/$(basename "$f")"; then cp "$f" "$desk/"; echo "updated: $desk/$(basename "$f")"; fi
 done
+# Desktop installer icons (.icns/.ico/.png) from the round icon PNG (macOS tools).
+if [ -f branding/png/icon/gatonet_icon_round_512.png ] && command -v iconutil >/dev/null; then
+  python3 desktop/icons/make_icons.py
+fi
 echo "ok — if the name or icon changed, bump versionCode in app/build.gradle.kts"

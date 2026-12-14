@@ -1,0 +1,111 @@
+# Desktop installers, each built on its own OS with libVLC embedded (desktop/vlc/prepare_vlc.sh):
+# MSI (Windows x64), DMG (macOS Apple Silicon and Intel) and AppImage (Linux x64).
+# A tag v* attaches them to that tag's GitHub Release; a pull request touching the desktop app or a
+# manual run only keeps them as artifacts (to check every installer before a release).
+# The Android APK is not built here: it is signed with the release key, which only lives on the
+# maintainer's Mac (see the gatonet-deploy-gp520 skill).
+name: Desktop release
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - 'ui/**'
+      - 'core/**'
+      - 'gradle/**'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write # attach the installers to the release
+
+jobs:
+  installer:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows x64, os: windows-latest, target: windows-x64, task: packageMsi }
+          - { name: macOS Apple Silicon, os: macos-latest, target: macos-arm64, task: packageDmg }
+          - { name: macOS Intel, os: macos-15-intel, target: macos-x64, task: packageDmg }
+          # The oldest supported Ubuntu: the AppImage then runs on newer glibc versions too.
+          - { name: Linux x64, os: ubuntu-22.04, target: linux-x64, task: createDistributable }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Embed libVLC
+        shell: bash
+        run: desktop/vlc/prepare_vlc.sh ${{ matrix.target }}
+
+      - name: Build
+        shell: bash
+        run: ./gradlew :desktop:${{ matrix.task }} --console=plain
+
+      # The packaged app must load its own libVLC and plugins (see VlcCheck).
+      - name: Check the embedded libVLC (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          app="desktop/build/compose/binaries/main/app/GatoNet TV.app"
+          [ -d "$app" ] || ./gradlew :desktop:createDistributable --console=plain
+          "$app/Contents/MacOS/GatoNet TV" --check-vlc
+      - name: Check the embedded libVLC (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./gradlew :desktop:createDistributable --console=plain
+          $exe = "desktop/build/compose/binaries/main/app/GatoNet TV/GatoNet TV.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList '--check-vlc' -Wait -PassThru -NoNewWindow
+          Get-Content gatonet-vlc-check.txt
+          exit $p.ExitCode
+      - name: Check the embedded libVLC (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          # A machine without VLC installed: the bundle has to stand alone.
+          sudo apt-get remove -y -qq 'libvlc*' 'vlc-plugin-*' >/dev/null
+          "desktop/build/compose/binaries/main/app/GatoNet TV/bin/GatoNet TV" --check-vlc
+
+      - name: Make the AppImage (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          appdir="desktop/build/compose/binaries/main/app/GatoNet TV"
+          install -m 755 desktop/appimage/AppRun "$appdir/AppRun"
+          cp desktop/appimage/gatonet-tv.desktop "$appdir/"
+          cp desktop/icons/gatonet.png "$appdir/gatonet-tv.png"
+          curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/1.9.0/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          mkdir -p desktop/build/appimage
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run "$appdir" desktop/build/appimage/GatoNetTV.AppImage
+
+      - name: Name the installer
+        shell: bash
+        run: |
+          version=$(grep '^gatonet.version=' gradle.properties | cut -d= -f2)
+          mkdir -p dist
+          case "${{ matrix.target }}" in
+            windows-x64) cp desktop/build/compose/binaries/main/msi/*.msi "dist/GatoNetTV-$version-windows-x64.msi" ;;
+            macos-arm64) cp desktop/build/compose/binaries/main/dmg/*.dmg "dist/GatoNetTV-$version-macos-apple-silicon.dmg" ;;
+            macos-x64)   cp desktop/build/compose/binaries/main/dmg/*.dmg "dist/GatoNetTV-$version-macos-intel.dmg" ;;
+            linux-x64)   cp desktop/build/appimage/GatoNetTV.AppImage "dist/GatoNetTV-$version-linux-x86_64.AppImage" ;;
+          esac
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*

@@ -1,0 +1,17 @@
+GatoNet TV (desktop) bundles libVLC and its plugins from VLC media player 3.0.24,
+by VideoLAN and the VLC authors (https://www.videolan.org/vlc/).
+
+- libVLC (libvlc, libvlccore) is licensed under the GNU Lesser General Public
+  License, version 2.1 or later: see LGPL-2.1.txt.
+- VLC's plugins are licensed under the GNU General Public License, version 2 or
+  later, or the LGPL 2.1 or later, plugin by plugin: see GPL-2.0.txt and LGPL-2.1.txt.
+- The plugins include third-party libraries (FFmpeg, x264, x265, libdvdcss and
+  others) under their own free-software licenses.
+
+The binaries are VideoLAN's official builds, unmodified (on Linux: the
+distribution's packages, unmodified apart from the library search path).
+Their complete source code is available from VideoLAN:
+  https://download.videolan.org/pub/videolan/vlc/3.0.24/vlc-3.0.24.tar.xz
+  https://code.videolan.org/videolan/vlc/-/tree/3.0.24
+On Linux, the source of each bundled package is available from Ubuntu
+(apt-get source <package>); the list is in packages.txt next to this file.
