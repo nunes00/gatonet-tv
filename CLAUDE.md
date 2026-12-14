@@ -187,7 +187,10 @@ rewrites the cache (validate-then-swap: it only writes if the parse isn't empty)
 - **Real GP520 validated on 2026-11-21** (network ADB, hardware decoding, audio, 30 min
   stable ~150 MB); only the **offline test with Wi-Fi off** is pending. See `.claude/skills/gatonet-smoke-emulator/SMOKE_TESTS.md`.
 - Multi-platform (Android phone, other projectors, macOS/iOS) was evaluated but not started; the pure `core/`
-  is the piece meant to be shared (candidate for a Kotlin Multiplatform `shared` module).
+  is the piece meant to be shared (candidate for a Kotlin Multiplatform `shared` module). Planned desktop path
+  (Windows/Linux/macOS x64+arm64): Compose Desktop + **vlcj** (libVLC). **Desktop spike (2026-12-14)**: vlcj's callback
+  video surface drawn in a Compose `Canvas`, Compose overlays on top; 1080p30 with no dropped frames, ~45% of one core,
+  stable memory (Apple Silicon only). Code and numbers on the branch `spike/desktop-player` (not merged on purpose).
 
 ## Project skills (`.claude/skills/`)
 - `gatonet-code` — architecture, rules and pitfalls (focus/D-pad, threads, validate-then-swap, i18n)
