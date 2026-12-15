@@ -53,8 +53,7 @@ h1 em{font-style:normal;color:var(--blue)}
 .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn.primary:hover{background:var(--blue2);border-color:var(--blue2)}
 .btn svg{width:18px;height:18px}
-.note{color:var(--mu);font-size:14px;margin:14px 0 0}
-@media (max-width:820px){.hero{grid-template-columns:1fr;gap:28px;padding-top:40px}.hero .mark{display:flex;justify-content:center}.hero .mark img{width:85%;max-width:320px}}
+.note{color:var(--mu);font-size:14px;margin:14px 0 0}@media (max-width:820px){.hero{grid-template-columns:1fr;gap:28px;padding-top:40px}.hero .mark{display:flex;justify-content:center}.hero .mark img{width:85%;max-width:320px}}
 
 /* Sections */
 section{padding:72px 0 8px}
@@ -140,8 +139,9 @@ footer{margin-top:88px;border-top:1px solid var(--hl);padding:28px 0 40px;color:
 footer .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 footer img{width:32px;height:32px}
 footer .r{margin-left:auto}
-.dl{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);margin:0 0 22px}
-@media (max-width:980px){.dl{grid-template-columns:repeat(2,1fr)}}
+.dl{display:grid;gap:14px;grid-template-columns:repeat(5,1fr);margin:0 0 22px}
+@media (max-width:1180px){.dl{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:820px){.dl{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.dl{grid-template-columns:1fr}}
 .dl a{position:relative;display:flex;gap:14px;align-items:center;background:var(--sf);border:1px solid var(--hl);border-radius:14px;padding:18px 20px;color:var(--tx)}
 .dl a:hover{text-decoration:none;border-color:var(--mu)}
@@ -162,7 +162,7 @@ footer .r{margin-left:auto}
       <a href="#features"><span lang="en">Features</span><span lang="pt">Recursos</span></a>
       <a href="#guide"><span lang="en">The guide</span><span lang="pt">O guia</span></a>
       <a href="#install"><span lang="en">Install</span><span lang="pt">Instalar</span></a>
-      <a href="#desktop"><span lang="en">Desktop</span><span lang="pt">Computador</span></a>
+      <a href="#downloads"><span lang="en">Downloads</span><span lang="pt">Downloads</span></a>
       <a href="#privacy"><span lang="en">Privacy</span><span lang="pt">Privacidade</span></a>
       <a class="js-repo" href="#">GitHub</a>
     </nav>
@@ -189,20 +189,20 @@ footer .r{margin-left:auto}
       <div class="cta">
         <a class="btn primary js-download" href="#install">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
-          <span lang="en">Download the APK</span><span lang="pt">Baixar o APK</span>
+          <span lang="en">Download for Android TV</span><span lang="pt">Baixar para Android TV</span>
         </a>
         <a class="btn js-repo" href="#">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
           <span lang="en">Source code</span><span lang="pt">Código-fonte</span>
         </a>
-        <a class="btn" href="#desktop">
+        <a class="btn" href="#downloads">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
           <span class="js-desktop-label" lang="en">For your computer</span><span class="js-desktop-label" lang="pt">Para o computador</span>
         </a>
       </div>
       <p class="note">
-        <span lang="en">Android 6.0+ · Windows, macOS and Linux · made for the remote · English and Portuguese</span>
-        <span lang="pt">Android 6.0+ · Windows, macOS e Linux · feito para o controle remoto · inglês e português</span>
+        <span lang="en">Android TV and Google TV 6.0+ · Windows, macOS and Linux · made for the remote · English and Portuguese</span>
+        <span lang="pt">Android TV e Google TV 6.0+ · Windows, macOS e Linux · feito para o controle remoto · inglês e português</span>
       </p>
     </div>
   </div>
@@ -288,8 +288,8 @@ footer .r{margin-left:auto}
         <span lang="pt">Três passos sem sair do sofá</span>
       </h2>
       <p class="sub">
-        <span lang="en">GatoNet TV isn't on the Play Store yet, so it's installed from the APK (sideload).</span>
-        <span lang="pt">O GatoNet TV ainda não está na Play Store, então a instalação é pelo APK (sideload).</span>
+        <span lang="en">On Android TV and Google TV (projectors and TV boxes too). GatoNet TV isn't on the Play Store yet, so it's installed from the APK (sideload). Made for the remote.</span>
+        <span lang="pt">No Android TV e no Google TV (projetores e TV boxes também). O GatoNet TV ainda não está na Play Store, então a instalação é pelo APK (sideload). Feito para o controle remoto.</span>
       </p>
       <ol class="steps">
         <li>
@@ -311,17 +311,21 @@ footer .r{margin-left:auto}
     </div>
   </section>
 
-  <section id="desktop">
+  <section id="downloads">
     <div class="wrap">
-      <h2><small><span lang="en">Desktop</span><span lang="pt">Computador</span></small>
-        <span lang="en">The same guide on Windows, macOS and Linux</span>
-        <span lang="pt">O mesmo guia no Windows, no macOS e no Linux</span>
+      <h2><small><span lang="en">Downloads</span><span lang="pt">Downloads</span></small>
+        <span lang="en">The same guide on the TV, Windows, macOS and Linux</span>
+        <span lang="pt">O mesmo guia na TV, no Windows, no macOS e no Linux</span>
       </h2>
       <p class="sub">
-        <span lang="en">The TV screens, now with a mouse: click a channel to select it, click it again (or double-click) to watch, right-click for a favourite, the wheel to change channel, Esc to go back. Video plays with libVLC, built in: nothing else to install.</span>
-        <span lang="pt">As telas da TV, agora com mouse: clique num canal para selecionar, clique de novo (ou dois cliques) para assistir, botão direito para favoritar, a rodinha para trocar de canal e Esc para voltar. O vídeo toca com o libVLC, que já vem junto: não precisa instalar mais nada.</span>
+        <span lang="en">On the TV, it's the APK for Android TV and Google TV, made for the remote. On the computer, the TV screens, now with a mouse: click a channel to select it, click it again (or double-click) to watch, right-click for a favourite, the wheel to change channel, Esc to go back. Video plays with libVLC, built in: nothing else to install.</span>
+        <span lang="pt">Na TV, é o APK para Android TV e Google TV, feito para o controle remoto. No computador, as telas da TV, agora com mouse: clique num canal para selecionar, clique de novo (ou dois cliques) para assistir, botão direito para favoritar, a rodinha para trocar de canal e Esc para voltar. O vídeo toca com o libVLC, que já vem junto: não precisa instalar mais nada.</span>
       </p>
       <div class="dl">
+        <a class="js-asset" data-os="tv" data-file="GatoNetTV.apk" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="m8 3 4 4 4-4"/></svg>
+          <span><b>Android TV</b><small><span lang="en">Google TV too · .apk</span><span lang="pt">Google TV também · .apk</span></small></span><span class="you"><span lang="en">YOUR SYSTEM</span><span lang="pt">SEU SISTEMA</span></span>
+        </a>
         <a class="js-asset" data-os="windows" data-file="GatoNetTV-windows-x64.msi" href="#">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3V5.5Zm0 13 7.5 1.1v-7H3v5.9Zm8.5 1.2L21 21V12.6h-9.5v7.1Zm0-15.4v7.2H21V3l-9.5 1.3Z"/></svg>
           <span><b>Windows</b><small><span lang="en">64-bit · .msi installer</span><span lang="pt">64 bits · instalador .msi</span></small></span><span class="you"><span lang="en">YOUR SYSTEM</span><span lang="pt">SEU SISTEMA</span></span>
@@ -340,6 +344,11 @@ footer .r{margin-left:auto}
         </a>
       </div>
       <ol class="steps plain">
+        <li>
+          <h3>Android TV · Google TV</h3>
+          <p><span lang="en">Not on the Play Store yet: sideload it with the <em>Downloader</em> app or <code>adb install</code> (<a href="#install">steps above</a>). Made for the remote.</span>
+             <span lang="pt">Ainda não está na Play Store: instale pelo app <em>Downloader</em> ou com <code>adb install</code> (<a href="#install">passos acima</a>). Feito para o controle remoto.</span></p>
+        </li>
         <li>
           <h3>macOS</h3>
           <p><span lang="en">Drag the app to Applications. The app isn't signed by Apple, so the first open is blocked: go to System Settings → Privacy &amp; Security and click <em>Open Anyway</em>.</span>
@@ -419,13 +428,12 @@ footer .r{margin-left:auto}
   document.querySelectorAll('.js-releases').forEach(function (a) { if (base) a.href = base + '/releases/latest'; });
   document.querySelectorAll('.js-download').forEach(function (a) { if (base) a.href = base + '/releases/latest/download/GatoNetTV.apk'; });
   // Desktop installers: fixed names in every release (see .github/workflows/release.yml).
-  document.querySelectorAll('.js-asset').forEach(function (a) { a.href = base ? base + '/releases/latest/download/' + a.dataset.file : '#desktop'; });
+  document.querySelectorAll('.js-asset').forEach(function (a) { a.href = base ? base + '/releases/latest/download/' + a.dataset.file : '#downloads'; });
 
   // Point out the visitor's system. Browsers don't tell an Intel Mac from Apple Silicon reliably, so
   // a Mac highlights Apple Silicon (every Mac sold since 2020); both stay one click away.
   var ua = navigator.userAgent, os = /Android|iPhone|iPad/.test(ua) ? null : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : /Linux|X11/.test(ua) ? 'linux' : null;
-  var names = { windows: 'Windows', mac: 'Mac', linux: 'Linux' };
-  if (os) {
+  var names = { windows: 'Windows', mac: 'Mac', linux: 'Linux' };  if (os) {
     document.querySelectorAll('.js-asset[data-os="' + os + '"]').forEach(function (a) { a.classList.add('mine'); });
     document.querySelectorAll('.js-desktop-label').forEach(function (l) { l.textContent = (l.lang === 'pt' ? 'Para ' : 'For ') + names[os]; });
   }
